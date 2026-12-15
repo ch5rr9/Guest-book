@@ -33,21 +33,30 @@
   display: grid;
   align-items: center;
   min-height: var(--size-note);
-  margin: 0 0 var(--space-1);
-  padding: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border: var(--line);
   border-radius: var(--radius-note);
   background: var(--paper);
-  box-shadow: var(--paper-shadow);
+  box-shadow: var(--shadow-large) var(--color-text);
   white-space: pre-line;
 }
 
+/* 쪽지 아래쪽에 겹쳐 붙인 이름 스티커 */
 .by {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: center;
   column-gap: var(--space-1);
-  margin: 0;
+  width: fit-content;
+  max-width: calc(100% - var(--space-3));
+  margin: calc(var(--space-3) * -1) 0 0 var(--space-control);
+  padding: 0 var(--space-control);
+  border: var(--line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-small) var(--color-text);
 }
 
 .time {

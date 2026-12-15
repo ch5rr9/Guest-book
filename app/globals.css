@@ -1,23 +1,23 @@
 /* DESIGN.md의 토큰. 값을 바꿀 때는 DESIGN.md도 함께 고친다.
-   글꼴 토큰(--font-ui, --font-hand-1~5)은 fonts.ts에서 만든다. */
+   글꼴 토큰(--font-title, --font-ui, --font-hand-1~5)은 fonts.ts에서 만든다. */
 :root {
-  --color-bg: #fffcf7;
+  --color-bg: #f5f4ef;
+  --color-grid: #e6e4db;
   --color-surface: #ffffff;
-  --color-text: #1f1a17;
-  --color-text-soft: #6f655e;
-  --color-border: #8c8078;
-  --color-accent: #ff6327;
-  --color-accent-hover: #ff7d47;
-  --color-on-accent: #1f1a17;
+  --color-text: #1b2420;
+  --color-text-soft: #5c635e;
+  --color-accent: #cffaa0;
+  --color-accent-shadow: #d9b3ff;
+  --color-highlight: #ffb8ec;
   --color-error: #b3261e;
 
-  --note-1: #ffd9bf;
-  --note-2: #ffe7a3;
-  --note-3: #cdefe3;
-  --note-4: #f1e0c9;
-  --note-5: #fad3d0;
+  --note-1: #ffd65c;
+  --note-2: #cffaa0;
+  --note-3: #d9b3ff;
+  --note-4: #ffb8ec;
+  --note-5: #aee3f7;
 
-  --ink-1: #2b211c;
+  --ink-1: #1b2420;
   --ink-2: #8a2f0b;
   --ink-3: #1f5148;
   --ink-4: #2f4374;
@@ -30,8 +30,8 @@
   --hand-size-5: 27px;
   --hand-line: 1.35;
 
-  --text-title: 40px;
-  --text-title-line: 1.15;
+  --text-title: 38px;
+  --text-title-line: 1.25;
   --text-body: 16px;
   --text-body-line: 1.6;
   --text-small: 14px;
@@ -44,7 +44,11 @@
   --space-4: 48px;
   --space-5: 96px;
   --radius-note: 2px 2px 44px 2px / 2px 2px 12px 2px;
-  --radius-control: 4px;
+  --radius-control: 8px;
+  --grid-size: 32px;
+  --line: 2px solid var(--color-text);
+  --shadow-small: 3px 3px 0;
+  --shadow-large: 6px 6px 0;
   --size-note: 280px;
   --width-page: 1120px;
   --width-form: 480px;
@@ -60,13 +64,12 @@
 
   --alert-size: 180px;
   --alert-text: 22px;
-  --paper-shadow: 0 18px 28px -12px #1f1a1759;
   --motion-alert: 260ms ease-out;
 }
 
 @media (min-width: 640px) {
   :root {
-    --text-title: 72px;
+    --text-title: 68px;
     --tilt-scale: 1;
     --alert-size: 216px;
     --alert-text: 26px;
@@ -79,7 +82,11 @@
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
   color: var(--color-text);
   font: 400 var(--text-body) / var(--text-body-line) var(--font-ui), sans-serif;
   word-break: keep-all;

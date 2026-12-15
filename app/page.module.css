@@ -6,10 +6,21 @@
 
 .title {
   margin: 0 0 var(--space-4);
+  font-family: var(--font-title), serif;
   font-size: var(--text-title);
-  font-weight: 500;
+  font-weight: 700;
   line-height: var(--text-title-line);
   letter-spacing: -0.03em;
   text-align: center;
   text-wrap: balance;
+}
+
+/* 글자 아래쪽에 칠한 형광펜 */
+.highlight {
+  padding: 0 0.08em;
+  background: linear-gradient(
+    transparent 18%,
+    var(--color-highlight) 18% 92%,
+    transparent 92%
+  );
 }

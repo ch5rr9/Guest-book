@@ -9,8 +9,9 @@
   width: var(--alert-size);
   height: var(--alert-size);
   border-radius: 50%;
-  background: var(--note-2);
-  box-shadow: var(--paper-shadow);
+  border: var(--line);
+  background: var(--note-1);
+  box-shadow: var(--shadow-large) var(--color-text);
   color: var(--ink-1);
   animation: pop var(--motion-alert);
 }

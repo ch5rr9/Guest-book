@@ -14,7 +14,8 @@
 .field {
   width: 100%;
   padding: var(--space-control) var(--space-2);
-  border: 1px solid var(--color-border);
+  border: var(--line);
+  box-shadow: var(--shadow-small) var(--color-text);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: inherit;
@@ -25,26 +26,32 @@
 
 .button {
   padding: var(--space-control) var(--space-3);
-  border: 0;
+  border: var(--line);
   border-radius: var(--radius-control);
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-text);
   font: inherit;
-  font-weight: 500;
+  box-shadow: var(--shadow-large) var(--color-accent-shadow);
+  font-weight: 700;
   cursor: pointer;
-  transition: background var(--motion-fast);
+  transition:
+    transform var(--motion-fast),
+    box-shadow var(--motion-fast);
 }
 
+/* 누르면 그림자 쪽으로 쏙 들어간다 */
 .button:hover {
-  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-small) var(--color-accent-shadow);
+  transform: translate(3px, 3px);
 }
 
 .group label {
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .field[aria-invalid="true"] {
   border-color: var(--color-error);
+  box-shadow: var(--shadow-small) var(--color-error);
 }
 
 .button:disabled {

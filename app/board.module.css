@@ -11,11 +11,12 @@
 
 .retry {
   padding: var(--space-control) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: var(--line);
+  box-shadow: var(--shadow-small) var(--color-text);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
 }
