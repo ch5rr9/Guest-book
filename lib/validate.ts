@@ -14,11 +14,11 @@ export function validatePost(name: string, message: string): FieldErrors {
 
   if (nameLength === 0) errors.name = "이름을 적어 주세요.";
   else if (nameLength > MAX_NAME)
-    errors.name = `이름은 ${MAX_NAME}자까지 쓸 수 있어요. 지금 ${nameLength}자예요.`;
+    errors.name = `이름이 ${nameLength - MAX_NAME}자 넘쳤어요.`;
 
   if (messageLength === 0) errors.message = "한마디를 적어 주세요.";
   else if (messageLength > MAX_MESSAGE)
-    errors.message = `한마디는 ${MAX_MESSAGE}자까지 쓸 수 있어요. 지금 ${messageLength}자예요.`;
+    errors.message = `한마디가 ${messageLength - MAX_MESSAGE}자 넘쳤어요.`;
 
   return errors;
 }

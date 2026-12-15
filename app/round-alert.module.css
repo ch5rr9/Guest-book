@@ -1,0 +1,50 @@
+/* 쓰기 칸(.form)의 바로 위 가운데에 뜬다 */
+.circle {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + var(--space-1));
+  left: calc(50% - var(--alert-size) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--alert-size);
+  height: var(--alert-size);
+  border-radius: 50%;
+  background: var(--note-2);
+  box-shadow: var(--paper-shadow);
+  color: var(--ink-1);
+  animation: pop var(--motion-alert);
+}
+
+.text {
+  font-family: var(--font-hand-1), cursive;
+  font-size: var(--alert-text);
+  line-height: var(--hand-line);
+  text-align: center;
+}
+
+.text p {
+  margin: 0;
+}
+
+.close {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--alert-text);
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

@@ -43,9 +43,9 @@
   --space-3: 24px;
   --space-4: 48px;
   --space-5: 96px;
-  --radius-note: 24px;
+  --radius-note: 2px 2px 44px 2px / 2px 2px 12px 2px;
   --radius-control: 4px;
-  --height-note: 200px;
+  --size-note: 280px;
   --width-page: 1120px;
   --width-form: 480px;
 
@@ -58,11 +58,9 @@
 
   --motion-fast: 160ms ease-out;
 
-  --alert-size: 300px;
-  --alert-height: 140px;
-  --alert-text: 24px;
-  --alert-tape: #ff632766;
-  --alert-shadow: 0 18px 28px -12px #1f1a1759;
+  --alert-size: 180px;
+  --alert-text: 22px;
+  --paper-shadow: 0 18px 28px -12px #1f1a1759;
   --motion-alert: 260ms ease-out;
 }
 
@@ -70,8 +68,8 @@
   :root {
     --text-title: 72px;
     --tilt-scale: 1;
-    --alert-size: 260px;
-    --alert-height: 220px;
+    --alert-size: 216px;
+    --alert-text: 26px;
   }
 }
 

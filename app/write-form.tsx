@@ -2,7 +2,7 @@
 
 import { useRef, useState, type SubmitEvent } from "react";
 import { MAX_MESSAGE, MAX_NAME, validatePost, type FieldErrors } from "@/lib/validate";
-import { StickyAlert } from "./sticky-alert";
+import { RoundAlert } from "./round-alert";
 import styles from "./write-form.module.css";
 
 type Props = { onAdd: (name: string, message: string) => Promise<void> };
@@ -11,7 +11,7 @@ export function WriteForm({ onAdd }: Props) {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  // 포스트잇 알림. 같은 알림이 또 떠도 새로 붙는 것처럼 보이게 번호를 매긴다.
+  // 동그란 알림. 같은 알림이 또 떠도 새로 붙는 것처럼 보이게 번호를 매긴다.
   const [notice, setNotice] = useState<{ key: number; lines: string[] } | null>(null);
   const noticeCount = useRef(0);
   const [saving, setSaving] = useState(false);
@@ -34,9 +34,7 @@ export function WriteForm({ onAdd }: Props) {
     setNotice(null);
     const reasons = [found.name, found.message].filter((reason) => reason !== undefined);
     if (reasons.length > 0) {
-      const field = (found.name ? nameField : messageField).current;
-      field?.focus({ preventScroll: true });
-      field?.scrollIntoView({ block: "center" });
+      (found.name ? nameField : messageField).current?.focus();
       showNotice(reasons);
       return;
     }
@@ -48,7 +46,7 @@ export function WriteForm({ onAdd }: Props) {
       setMessage("");
     } catch (error) {
       console.error("글 저장 실패", error);
-      showNotice(["저장하지 못했어요.", "쓰던 글은 그대로 있어요. 잠시 뒤 다시 눌러 주세요."]);
+      showNotice(["저장하지 못했어요.", "글은 그대로 있어요.", "다시 눌러 주세요."]);
     } finally {
       savingNow.current = false;
       setSaving(false);
@@ -97,7 +95,7 @@ export function WriteForm({ onAdd }: Props) {
         {saving ? "남기는 중" : "남기기"}
       </button>
       {notice && (
-        <StickyAlert
+        <RoundAlert
           key={notice.key}
           id="form-notice"
           lines={notice.lines}

@@ -7,6 +7,8 @@
 }
 
 .item {
+  width: min(var(--size-note), 100%);
+  margin: 0 auto;
   transform: rotate(calc(var(--tilt) * var(--tilt-scale)));
   transition: transform var(--motion-fast);
 }
@@ -17,20 +19,25 @@
 
 .note,
 .name {
-  color: var(--ink);
   font-family: var(--hand), cursive;
   font-size: var(--hand-size);
   line-height: var(--hand-line);
 }
 
+.name {
+  color: var(--color-text);
+}
+
 .note {
+  color: var(--ink);
   display: grid;
   align-items: center;
-  min-height: var(--height-note);
+  min-height: var(--size-note);
   margin: 0 0 var(--space-1);
   padding: var(--space-3);
   border-radius: var(--radius-note);
   background: var(--paper);
+  box-shadow: var(--paper-shadow);
   white-space: pre-line;
 }
 
