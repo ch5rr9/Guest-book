@@ -1,7 +1,7 @@
 /* 고칠 칸(또는 쓰기 칸 전체)의 바로 위 가운데에 뜬다 */
 .anchor {
   position: absolute;
-  z-index: 1;
+  z-index: 20;
   bottom: calc(100% + var(--space-1));
   left: calc(50% - var(--alert-size) / 2);
   width: var(--alert-size);
@@ -16,14 +16,14 @@
   border-radius: 50%;
   border: var(--line);
   background: var(--color-alert);
-  box-shadow: var(--shadow-large) var(--color-text);
+  box-shadow: var(--shadow-cta) var(--color-text);
   color: var(--color-text);
   animation: pop var(--motion-alert);
 }
 
 .text {
   /* 닫기 버튼 자리를 비우고, 글씨가 둥근 가장자리에 닿지 않게 한다 */
-  max-width: 96%;
+  max-width: 92%;
   padding-bottom: var(--space-1);
   font-family: var(--font-hand-1), cursive;
   font-size: var(--alert-text);

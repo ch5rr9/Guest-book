@@ -11,6 +11,7 @@ type LoadState = "loading" | "ready" | "failed";
 export function Board() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [freshId, setFreshId] = useState<string | null>(null);
   // "다시 시도"를 누를 때마다 1씩 늘고, 그때마다 다시 불러온다.
   const [attempt, setAttempt] = useState(0);
 
@@ -43,12 +44,13 @@ export function Board() {
 
   async function handleAdd(id: string, name: string, message: string) {
     const saved = await addPost(id, name, message);
+    setFreshId(saved.id);
     setPosts((current) => [saved, ...current.filter(({ id }) => id !== saved.id)]);
   }
 
   return (
     <>
-      <WriteForm onAdd={handleAdd} />
+      <WriteForm onAdd={handleAdd} nextOrder={loadState === "ready" ? posts.length : null} />
       {loadState === "loading" && (
         <p role="status" className={styles.notice}>
           노트를 펼치는 중이에요
@@ -63,9 +65,9 @@ export function Board() {
         </div>
       )}
       {loadState === "ready" && posts.length === 0 && (
-        <p className={styles.notice}>첫 한마디를 남겨 주세요</p>
+        <p className={`${styles.notice} ${styles.empty}`}>첫 한마디를 남겨 주세요</p>
       )}
-      <NoteList posts={posts} />
+      <NoteList posts={posts} freshId={freshId} />
     </>
   );
 }

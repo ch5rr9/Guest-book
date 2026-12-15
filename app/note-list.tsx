@@ -21,13 +21,19 @@ function noteStyle(post: Post, order: number) {
     "--text-scale": textScale(post.message),
     "--ink": look.ink,
     "--paper": look.paper,
+    "--sticker": look.sticker,
     "--tilt": `var(--tilt-${look.tilt})`,
+    "--stagger": `var(--stagger-${look.tilt})`,
+    "--sticker-tilt": look.tilt % 2 === 0 ? "-2.5deg" : "2.5deg",
   } as CSSProperties;
 }
 
 type View = { first: number; visible: number };
 
-export function NoteList({ posts }: { posts: Post[] }) {
+type Props = { posts: Post[]; freshId: string | null };
+
+// freshId: 방금 남긴 글의 번호. 그 카드만 톡 붙는 움직임을 보여 준다.
+export function NoteList({ posts, freshId }: Props) {
   const track = useRef<HTMLUListElement>(null);
   const [view, setView] = useState<View>({ first: 0, visible: posts.length });
   const newestId = posts[0]?.id;
@@ -74,7 +80,7 @@ export function NoteList({ posts }: { posts: Post[] }) {
   const turnable = posts.length > view.visible;
 
   return (
-    <section aria-label="한마디 목록">
+    <section className={styles.section} aria-label="한마디 목록">
       <div className={styles.row}>
         {turnable && (
           <button
@@ -89,14 +95,23 @@ export function NoteList({ posts }: { posts: Post[] }) {
         <ul ref={track} className={styles.track} onScroll={measure}>
           {posts.map((post, index) => {
             const order = posts.length - 1 - index;
+            const look = noteLookFor(order);
             return (
               <li
                 key={post.id}
                 className={styles.item}
-                data-variant={noteLookFor(order).variant}
+                data-variant={look.variant}
+                data-framed={look.framed}
+                data-fresh={post.id === freshId}
+                data-sticker-side={order % 2 === 0 ? "left" : "right"}
                 style={noteStyle(post, order)}
               >
-                <p className={styles.note}>{post.message}</p>
+                <div className={styles.card}>
+                  <p className={styles.order}>{order + 1}번째 쪽지</p>
+                  <div className={styles.inner}>
+                    <p className={styles.note}>{post.message}</p>
+                  </div>
+                </div>
                 <p className={styles.by}>
                   <span className={styles.name}>{post.name}</span>
                   <time className={styles.time} dateTime={post.created_at}>

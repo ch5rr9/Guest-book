@@ -1,18 +1,36 @@
 "use client";
 
-import { useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState, type CSSProperties, type SubmitEvent } from "react";
+import { noteLookFor } from "@/lib/note-style";
 import { MAX_MESSAGE, MAX_NAME, validatePost, type FieldErrors } from "@/lib/validate";
 import { RoundAlert } from "./round-alert";
+import { SmileyBadge } from "./smiley-badge";
 import styles from "./write-form.module.css";
 
-type Props = { onAdd: (id: string, name: string, message: string) => Promise<void> };
+type Props = {
+  onAdd: (id: string, name: string, message: string) => Promise<void>;
+  // 다음에 붙을 쪽지의 순서. 아직 글을 불러오지 못해 모르면 null.
+  nextOrder: number | null;
+};
+
+// 다음에 붙을 쪽지의 색과 손글씨를 메모장에 미리 입힌다.
+function padStyle(nextOrder: number | null) {
+  if (nextOrder === null) return undefined;
+  const look = noteLookFor(nextOrder);
+  return {
+    "--pad-paper": look.paper,
+    "--pad-ink": look.ink,
+    "--hand": `var(--font-hand-${look.font})`,
+    "--hand-size": `var(--hand-size-${look.font})`,
+  } as CSSProperties;
+}
 
 const SAVE_FAILED = ["저장하지 못했어요.", "글은 그대로 있어요.", "다시 눌러 주세요."];
 
 // 알림이 뜨는 자리. 고칠 칸의 위, 저장 실패는 쓰기 칸 전체의 위.
 type Place = "name" | "message" | "form";
 
-export function WriteForm({ onAdd }: Props) {
+export function WriteForm({ onAdd, nextOrder }: Props) {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -82,7 +100,13 @@ export function WriteForm({ onAdd }: Props) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form
+      className={styles.form}
+      style={padStyle(nextOrder)}
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <SmileyBadge />
       {alertAt("form")}
       <div className={styles.group} data-alert-field>
         {alertAt("name")}
@@ -118,6 +142,7 @@ export function WriteForm({ onAdd }: Props) {
           }}
           readOnly={saving}
           rows={2}
+          placeholder="이 색, 이 글씨로 붙어요"
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message && "form-notice"}
         />

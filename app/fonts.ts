@@ -11,7 +11,7 @@ import {
   Jua,
   Kirang_Haerang,
   Nanum_Brush_Script,
-  Nanum_Gothic_Coding,
+  Nanum_Gothic,
   Nanum_Pen_Script,
   Poor_Story,
   Single_Day,
@@ -20,8 +20,8 @@ import {
 } from "next/font/google";
 
 // 한글 글꼴은 잘게 나뉘어 있어서 미리 받지 않고(preload: false), 화면에 쓰인 글자만 받는다.
-const title = Gowun_Batang({ weight: "700", variable: "--font-title", preload: false });
-const ui = Nanum_Gothic_Coding({ weight: ["400", "700"], variable: "--font-ui", preload: false });
+const title = Gowun_Batang({ weight: ["400", "700"], variable: "--font-title", preload: false });
+const ui = Nanum_Gothic({ weight: ["400", "700"], variable: "--font-ui", preload: false });
 
 // 카드 손글씨 16종. 옆 카드끼리 느낌이 많이 다르게 순서를 섞었다.
 const hand1 = Nanum_Pen_Script({ weight: "400", variable: "--font-hand-1", preload: false });

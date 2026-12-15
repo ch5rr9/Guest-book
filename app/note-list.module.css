@@ -1,3 +1,7 @@
+.section {
+  position: relative;
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -14,8 +18,8 @@
   justify-content: safe center;
   min-width: 0;
   margin: 0;
-  /* 기울어진 모서리와 그림자가 잘리지 않을 만큼 비워 둔다 */
-  padding: var(--space-3) var(--space-2) var(--space-4);
+  /* 기울어지고 위아래로 엇갈린 카드와 스티커 그림자가 잘리지 않게 여백을 둔다 */
+  padding: 32px var(--space-2) 44px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-behavior: smooth;
@@ -26,15 +30,105 @@
 }
 
 .item {
+  position: relative;
+  z-index: 1;
   flex: 0 0 calc((100% - (var(--cards) - 1) * var(--gap-cards)) / var(--cards));
   min-width: 0;
   scroll-snap-align: start;
-  transform: rotate(calc(var(--tilt) * var(--tilt-scale)));
-  transition: transform var(--motion-fast);
+  transform: translateY(calc(var(--stagger) * var(--stagger-scale)))
+    rotate(calc(var(--tilt) * var(--tilt-scale)));
+  transition:
+    transform var(--motion-fast),
+    z-index 0s;
 }
 
 .item:hover {
-  transform: none;
+  z-index: 20;
+  transform: translateY(-10px) rotate(0deg) scale(1.015);
+}
+
+/* 방금 남긴 쪽지는 손으로 톡 붙이듯 나타난다 */
+.item[data-fresh="true"] {
+  animation: stick var(--motion-stick);
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    transform: translateY(-36px) rotate(7deg) scale(1.12);
+  }
+}
+
+/* 쪽지를 붙인 마스킹 테이프 */
+.item::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -13px;
+  left: calc(50% - 41px);
+  width: 82px;
+  height: 25px;
+  border: var(--line);
+  background: repeating-linear-gradient(
+    115deg,
+    var(--sticker) 0 9px,
+    color-mix(in srgb, var(--sticker) 55%, white) 9px 18px
+  );
+  transform: rotate(var(--sticker-tilt));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: var(--height-note);
+  border: var(--line);
+  border-radius: var(--radius-note);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  overflow: hidden;
+  transition: box-shadow var(--motion-fast);
+}
+
+/* 크림색 액자 안에 파스텔 속지를 끼운 카드 */
+.item[data-framed="true"] .card {
+  background: #f7f4ec;
+  color: var(--color-text);
+  padding: 10px 10px 26px;
+}
+
+.order {
+  margin: 0;
+  padding: 20px 18px 0;
+  font-size: 12px;
+  line-height: var(--text-small-line);
+}
+
+.item[data-framed="true"] .order {
+  padding: 10px 6px 8px;
+}
+
+.inner {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: safe center;
+  padding: 8px 18px 34px;
+  overflow-y: auto;
+  scrollbar-color: var(--ink) transparent;
+  scrollbar-width: thin;
+}
+
+.item[data-framed="true"] .inner {
+  border: var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 14px 16px 24px;
+}
+
+.item:hover .card {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .note,
@@ -51,49 +145,48 @@
   letter-spacing: 0.12em;
 }
 
-.name {
-  color: var(--color-text);
-  font-size: calc(var(--hand-size) * 0.85);
-}
-
 .note {
-  display: grid;
-  align-content: safe center;
-  height: var(--height-note);
   margin: 0;
-  padding: var(--space-2) var(--space-2) var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius-note);
-  overflow-y: auto;
-  scrollbar-color: var(--ink) transparent;
-  scrollbar-width: thin;
-  background: var(--paper);
-  box-shadow: var(--shadow-large) var(--color-text);
-  color: var(--ink);
   font-size: calc(var(--hand-size) * var(--text-scale));
   white-space: pre-line;
 }
 
-/* 쪽지 아래쪽에 겹쳐 붙인 이름 스티커 */
+/* 카드 아래쪽 모서리에 겹쳐 붙는 알록달록한 이름+시각 스티커 */
 .by {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--space-1);
   width: fit-content;
   max-width: calc(100% - var(--space-2));
-  margin: calc(var(--space-3) * -1) 0 0 var(--space-1);
-  padding: 0 var(--space-1);
+  margin: -22px 0 0 12px;
+  padding: 5px 13px;
   border: var(--line);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  border-radius: var(--radius-sticker);
+  background: var(--sticker);
   box-shadow: var(--shadow-small) var(--color-text);
+  transform: rotate(var(--sticker-tilt));
+  transition: transform var(--motion-fast);
+}
+
+.item[data-sticker-side="right"] .by {
+  margin: -22px 12px 0 auto;
+}
+
+.item:hover .by {
+  transform: rotate(0deg);
+}
+
+.name {
+  color: var(--color-text);
+  font-size: calc(var(--hand-size) * 0.78);
 }
 
 .time {
-  color: var(--color-text-soft);
-  font-size: var(--text-small);
+  color: var(--color-text);
+  font-size: 12px;
   line-height: var(--text-small-line);
 }
 
@@ -112,10 +205,12 @@
   cursor: pointer;
   transition:
     transform var(--motion-fast),
-    box-shadow var(--motion-fast);
+    box-shadow var(--motion-fast),
+    background var(--motion-fast);
 }
 
 .arrow:hover {
+  background: var(--color-accent);
   box-shadow: none;
   transform: translate(3px, 3px);
 }
