@@ -1,3 +1,91 @@
+/* DESIGN.md의 토큰. 값을 바꿀 때는 DESIGN.md도 함께 고친다.
+   글꼴 토큰(--font-ui, --font-hand-1~5)은 fonts.ts에서 만든다. */
+:root {
+  --color-bg: #fffcf7;
+  --color-surface: #ffffff;
+  --color-text: #1f1a17;
+  --color-text-soft: #6f655e;
+  --color-border: #8c8078;
+  --color-accent: #ff6327;
+  --color-accent-hover: #ff7d47;
+  --color-on-accent: #1f1a17;
+  --color-error: #b3261e;
+
+  --note-1: #ffd9bf;
+  --note-2: #ffe7a3;
+  --note-3: #cdefe3;
+  --note-4: #f1e0c9;
+  --note-5: #fad3d0;
+
+  --ink-1: #2b211c;
+  --ink-2: #8a2f0b;
+  --ink-3: #1f5148;
+  --ink-4: #2f4374;
+  --ink-5: #6b2a4e;
+
+  --hand-size-1: 34px;
+  --hand-size-2: 29px;
+  --hand-size-3: 30px;
+  --hand-size-4: 30px;
+  --hand-size-5: 27px;
+  --hand-line: 1.35;
+
+  --text-title: 40px;
+  --text-title-line: 1.15;
+  --text-body: 16px;
+  --text-body-line: 1.6;
+  --text-small: 14px;
+  --text-small-line: 1.5;
+
+  --space-1: 8px;
+  --space-control: 12px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 48px;
+  --space-5: 96px;
+  --radius-note: 24px;
+  --radius-control: 4px;
+  --height-note: 200px;
+  --width-page: 1120px;
+  --width-form: 480px;
+
+  --tilt-1: -4deg;
+  --tilt-2: 3deg;
+  --tilt-3: -2deg;
+  --tilt-4: 5deg;
+  --tilt-5: -3deg;
+  --tilt-scale: 0.5;
+
+  --motion-fast: 160ms ease-out;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --text-title: 72px;
+    --tilt-scale: 1;
+  }
+}
+
 * {
   box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--text-body) / var(--text-body-line) var(--font-ui), sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
