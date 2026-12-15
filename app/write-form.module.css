@@ -5,10 +5,9 @@
   margin: 0 auto var(--space-5);
 }
 
-.label {
+.group {
   display: grid;
   gap: var(--space-1);
-  font-weight: 500;
 }
 
 .field {
@@ -42,4 +41,17 @@
 .error {
   margin: 0;
   color: var(--color-error);
+}
+
+.group label {
+  font-weight: 500;
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
