@@ -19,7 +19,7 @@ import styles from "./note-book.module.css";
 // 넘어가는 종이를 세로로 나눈 조각 수. 조각마다 조금씩 꺾어서 종이가 휘어 보이게 한다.
 const STRIPS = 6;
 // 책장 하나가 넘어가는 시간(밀리초). CSS에도 같은 값을 넘겨준다.
-const TURN_MS = 1100;
+const TURN_MS = 650;
 const SWIPE_PX = 45;
 
 // 화면 너비에 따라 책을 몇 쪽 펼치고(pages), 한 쪽에 쪽지를 몇 장 붙일지(cards) 정한다.
@@ -47,10 +47,10 @@ function useLayout() {
 
 const prefersStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// 저절로 넘어가기 전에 기다리는 시간(밀리초). 펼친 쪽의 글이 길수록 오래, 12초까지 기다린다.
+// 저절로 넘어가기 전에 기다리는 시간(밀리초). 펼친 쪽의 글이 길수록 오래, 6초까지 기다린다.
 function waitTime(posts: Post[]) {
   const letters = posts.reduce((sum, { message }) => sum + [...message].length, 0);
-  return Math.min(12_000, 4000 + letters * 50);
+  return Math.min(6000, 2500 + letters * 25);
 }
 
 type Direction = "next" | "back";
