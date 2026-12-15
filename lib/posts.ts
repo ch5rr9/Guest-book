@@ -2,7 +2,7 @@ import { getSupabase } from "./supabase";
 
 // posts 표의 글 하나 (SPEC.md의 데이터 표와 같은 칸)
 export type Post = {
-  id: number;
+  id: string;
   name: string;
   message: string;
   created_at: string;
