@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 한마디 노트 (디자인 미리보기)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gamja+Flower&family=Hi+Melody&family=IBM+Plex+Sans+KR:wght@400;500&family=Nanum+Pen+Script&family=Poor+Story&display=swap">
+<style>
+:root {
+  --color-bg:#FFFCF7; --color-surface:#FFFFFF; --color-text:#1F1A17; --color-text-soft:#6F655E;
+  --color-border:#8C8078; --color-accent:#FF6327; --color-accent-hover:#FF7D47; --color-on-accent:#1F1A17;
+  --note-1:#FFD9BF; --note-2:#FFE7A3; --note-3:#CDEFE3; --note-4:#F1E0C9; --note-5:#FAD3D0;
+  --ink-1:#2B211C; --ink-2:#8A2F0B; --ink-3:#1F5148; --ink-4:#2F4374; --ink-5:#6B2A4E;
+  --font-ui:"IBM Plex Sans KR",sans-serif;
+  --font-hand-1:"Nanum Pen Script",cursive; --font-hand-2:"Gaegu",cursive; --font-hand-3:"Hi Melody",cursive;
+  --font-hand-4:"Gamja Flower",cursive; --font-hand-5:"Poor Story",cursive;
+  --text-title:40px; --text-body:16px; --text-small:14px;
+  --space-1:8px; --space-2:16px; --space-3:24px; --space-4:48px; --space-5:96px;
+  --radius-note:24px; --radius-control:4px; --width-page:1120px; --width-form:480px;
+  --tilt-1:-4deg; --tilt-2:3deg; --tilt-3:-2deg; --tilt-4:5deg; --tilt-5:-3deg; --tilt-scale:.5;
+  --motion-fast:160ms ease-out;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--color-bg); color:var(--color-text); font:400 var(--text-body)/1.6 var(--font-ui); word-break:keep-all; overflow-wrap:anywhere; }
+main { max-width:calc(var(--width-page) + 2 * var(--space-2)); margin:0 auto; padding:var(--space-5) var(--space-2); }
+h1 { margin:0 0 var(--space-4); text-align:center; font-size:var(--text-title); font-weight:500; line-height:1.15; letter-spacing:-.03em; text-wrap:balance; }
+form { display:grid; gap:var(--space-2); max-width:var(--width-form); margin:0 auto var(--space-5); }
+label { display:grid; gap:var(--space-1); font-weight:500; }
+input, textarea { width:100%; padding:12px var(--space-2); border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-surface); color:inherit; font:400 var(--text-body)/1.6 var(--font-ui); }
+textarea { resize:vertical; }
+button { padding:14px var(--space-3); border:0; border-radius:var(--radius-control); background:var(--color-accent); color:var(--color-on-accent); font:500 var(--text-body)/1.6 var(--font-ui); cursor:pointer; transition:background var(--motion-fast); }
+button:hover { background:var(--color-accent-hover); }
+:focus-visible { outline:3px solid var(--color-text); outline-offset:2px; }
+ul { display:grid; gap:var(--space-4); margin:0; padding:0; list-style:none; }
+li { transform:rotate(calc(var(--tilt) * var(--tilt-scale))); transition:transform var(--motion-fast); }
+li:hover { transform:none; }
+.note { display:grid; align-items:center; min-height:200px; margin:0 0 var(--space-1); padding:var(--space-3); border-radius:var(--radius-note); background:var(--paper); line-height:1.35; }
+.note, .name { color:var(--ink); font-family:var(--hand); font-size:var(--size); font-weight:var(--weight,400); }
+.by { display:flex; align-items:baseline; justify-content:center; gap:var(--space-1); margin:0; }
+.name { line-height:1.35; }
+time { color:var(--color-text-soft); font-size:var(--text-small); line-height:1.5; }
+.h1 { --hand:var(--font-hand-1); --size:30px; } .h2 { --hand:var(--font-hand-2); --size:25px; --weight:700; }
+.h3 { --hand:var(--font-hand-3); --size:26px; } .h4 { --hand:var(--font-hand-4); --size:26px; } .h5 { --hand:var(--font-hand-5); --size:23px; }
+.i1 { --ink:var(--ink-1); } .i2 { --ink:var(--ink-2); } .i3 { --ink:var(--ink-3); } .i4 { --ink:var(--ink-4); } .i5 { --ink:var(--ink-5); }
+.p1 { --paper:var(--note-1); --tilt:var(--tilt-1); } .p2 { --paper:var(--note-2); --tilt:var(--tilt-2); } .p3 { --paper:var(--note-3); --tilt:var(--tilt-3); }
+.p4 { --paper:var(--note-4); --tilt:var(--tilt-4); } .p5 { --paper:var(--note-5); --tilt:var(--tilt-5); }
+@media (min-width:640px) { :root { --tilt-scale:1; --text-title:72px; } ul { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:960px) { ul { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>우리 반 한마디 노트</h1>
+  <form onsubmit="return false">
+    <label>이름 (별명도 괜찮아요)<input maxlength="20" autocomplete="off"></label>
+    <label>한마디<textarea rows="3" maxlength="100"></textarea></label>
+    <button type="submit">남기기</button>
+  </form>
+  <ul>
+    <li class="p1 h1 i4"><p class="note">오늘 급식 진짜 맛있었다. 내일도 같이 먹자!</p><p class="by"><span class="name">하늘</span><time>12월 15일 오후 1:20</time></p></li>
+    <li class="p5 h2 i3"><p class="note">체육대회 때 응원해 줘서 고마웠어</p><p class="by"><span class="name">도토리</span><time>12월 15일 오전 11:05</time></p></li>
+    <li class="p4 h3 i2"><p class="note">시험 끝나면 다 같이 사진 찍자. 한 명도 빠지면 안 돼!</p><p class="by"><span class="name">민들레</span><time>12월 15일 오전 9:42</time></p></li>
+    <li class="p3 h4 i5"><p class="note">창가 자리에 앉으니까 눈 오는 게 제일 먼저 보여</p><p class="by"><span class="name">구름</span><time>12월 14일 오후 4:31</time></p></li>
+    <li class="p2 h5 i1"><p class="note">지우개 빌려준 사람 누구야? 덕분에 살았어</p><p class="by"><span class="name">바다</span><time>12월 14일 오후 2:10</time></p></li>
+    <li class="p1 h1 i4"><p class="note">우리 반이라서 좋다</p><p class="by"><span class="name">하늘</span><time>12월 14일 오전 8:55</time></p></li>
+  </ul>
+</main>
+</body>
+</html>
