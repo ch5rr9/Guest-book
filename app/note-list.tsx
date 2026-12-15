@@ -28,6 +28,13 @@ function noteStyle(post: Post, order: number) {
   } as CSSProperties;
 }
 
+// 저절로 넘어가기 전에 기다리는 시간(밀리초).
+// 한 장씩 보는 화면에서는 긴 글을 다 읽을 수 있게 글자 수만큼 더 기다린다.
+function waitTime(post: Post, visible: number) {
+  const base = 4000;
+  return visible > 1 ? base : base + [...post.message].length * 50;
+}
+
 type View = { first: number; visible: number };
 
 type Props = { posts: Post[]; freshId: string | null };
@@ -36,6 +43,12 @@ type Props = { posts: Post[]; freshId: string | null };
 export function NoteList({ posts, freshId }: Props) {
   const track = useRef<HTMLUListElement>(null);
   const [view, setView] = useState<View>({ first: 0, visible: posts.length });
+  // 카드를 보고 있는 동안에는 저절로 넘기지 않는다.
+  const [holding, setHolding] = useState({ mouse: false, touch: false, keyboard: false });
+  const hold = (by: keyof typeof holding, on: boolean) =>
+    setHolding((current) => (current[by] === on ? current : { ...current, [by]: on }));
+  const paused = holding.mouse || holding.touch || holding.keyboard;
+  const turnable = posts.length > view.visible;
   const newestId = posts[0]?.id;
 
   // 지금 몇 번째 카드부터 몇 장이 보이는지 잰다.
@@ -64,24 +77,50 @@ export function NoteList({ posts, freshId }: Props) {
     track.current?.scrollTo({ left: 0 });
   }, [newestId]);
 
-  // 보이는 장수만큼 넘긴다. 끝에서 더 누르면 반대쪽 끝으로 돌아간다.
-  function turn(direction: 1 | -1) {
+  function showFrom(index: number) {
     const list = track.current;
     if (!list) return;
+    const [one, target] = [list.children[0], list.children[index]] as HTMLElement[];
+    list.scrollTo({ left: target.offsetLeft - one.offsetLeft });
+  }
+
+  // 한 장씩 저절로 넘기고, 끝까지 가면 처음으로 돌아간다.
+  // 화살표나 손으로 넘겨도 view가 바뀌어 기다리는 시간을 처음부터 다시 센다.
+  useEffect(() => {
+    if (!turnable || paused) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const last = posts.length - view.visible;
+    const current = posts[Math.min(view.first, posts.length - 1)];
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      showFrom(view.first >= last ? 0 : view.first + 1);
+    }, waitTime(current, view.visible));
+    return () => clearInterval(timer);
+  }, [posts, view, turnable, paused]);
+
+  // 보이는 장수만큼 넘긴다. 끝에서 더 누르면 반대쪽 끝으로 돌아간다.
+  function turn(direction: 1 | -1) {
     const last = posts.length - view.visible;
     let next = view.first + direction * view.visible;
     if (direction === 1) next = view.first >= last ? 0 : Math.min(next, last);
     else next = view.first <= 0 ? last : Math.max(next, 0);
-    const [one, target] = [list.children[0], list.children[next]] as HTMLElement[];
-    list.scrollTo({ left: target.offsetLeft - one.offsetLeft });
+    showFrom(next);
   }
 
   if (posts.length === 0) return null;
-  const turnable = posts.length > view.visible;
 
   return (
     <section className={styles.section} aria-label="한마디 목록">
-      <div className={styles.row}>
+      <div
+        className={styles.row}
+        onPointerEnter={(event) => event.pointerType === "mouse" && hold("mouse", true)}
+        onPointerLeave={() => hold("mouse", false)}
+        onTouchStart={() => hold("touch", true)}
+        onTouchEnd={() => hold("touch", false)}
+        onTouchCancel={() => hold("touch", false)}
+        onFocus={(event) => hold("keyboard", event.target.matches(":focus-visible"))}
+        onBlur={() => hold("keyboard", false)}
+      >
         {turnable && (
           <button
             type="button"
@@ -107,7 +146,6 @@ export function NoteList({ posts, freshId }: Props) {
                 style={noteStyle(post, order)}
               >
                 <div className={styles.card}>
-                  <p className={styles.order}>{order + 1}번째 쪽지</p>
                   <div className={styles.inner}>
                     <p className={styles.note}>{post.message}</p>
                   </div>
@@ -133,14 +171,6 @@ export function NoteList({ posts, freshId }: Props) {
           </button>
         )}
       </div>
-      {turnable && (
-        <p className={styles.count}>
-          {view.visible > 1
-            ? `${view.first + 1}~${Math.min(view.first + view.visible, posts.length)}`
-            : view.first + 1}
-          번째 / 모두 {posts.length}장
-        </p>
-      )}
     </section>
   );
 }
