@@ -86,7 +86,7 @@ export function WriteForm({ onAdd }: Props) {
             setNotice(null);
           }}
           readOnly={saving}
-          rows={3}
+          rows={2}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message && "form-notice"}
         />

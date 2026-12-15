@@ -10,9 +10,9 @@
   height: var(--alert-size);
   border-radius: 50%;
   border: var(--line);
-  background: var(--note-1);
+  background: var(--color-alert);
   box-shadow: var(--shadow-large) var(--color-text);
-  color: var(--ink-1);
+  color: var(--color-text);
   animation: pop var(--motion-alert);
 }
 

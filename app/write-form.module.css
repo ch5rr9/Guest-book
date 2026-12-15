@@ -3,7 +3,7 @@
   display: grid;
   gap: var(--space-2);
   max-width: var(--width-form);
-  margin: 0 auto var(--space-5);
+  margin: 0 auto var(--space-3);
 }
 
 .group {
@@ -57,4 +57,22 @@
 .button:disabled {
   cursor: progress;
   opacity: 0.6;
+}
+
+/* 넓은 화면에서는 이름, 한마디, 버튼을 가로로 나란히 놓는다 */
+@media (min-width: 800px) {
+  .form {
+    grid-template-columns: 1fr 2fr auto;
+    max-width: var(--width-form-wide);
+  }
+
+  .group {
+    grid-template-rows: auto 1fr;
+  }
+
+  .button {
+    align-self: end;
+    /* 두 줄짜리 한마디 칸과 같은 높이 */
+    height: calc(2 * var(--text-body) * var(--text-body-line) + 2 * var(--space-control) + 4px);
+  }
 }

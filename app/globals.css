@@ -1,5 +1,5 @@
 /* DESIGN.md의 토큰. 값을 바꿀 때는 DESIGN.md도 함께 고친다.
-   글꼴 토큰(--font-title, --font-ui, --font-hand-1~5)은 fonts.ts에서 만든다. */
+   글꼴 토큰(--font-title, --font-ui, --font-hand-1~16)은 fonts.ts에서 만든다. */
 :root {
   --color-bg: #f5f4ef;
   --color-grid: #e6e4db;
@@ -8,29 +8,29 @@
   --color-text-soft: #5c635e;
   --color-accent: #cffaa0;
   --color-accent-shadow: #d9b3ff;
+  --color-alert: #ffd65c;
   --color-highlight: #ffb8ec;
   --color-error: #b3261e;
 
-  --note-1: #ffd65c;
-  --note-2: #cffaa0;
-  --note-3: #d9b3ff;
-  --note-4: #ffb8ec;
-  --note-5: #aee3f7;
-
-  --ink-1: #1b2420;
-  --ink-2: #8a2f0b;
-  --ink-3: #1f5148;
-  --ink-4: #2f4374;
-  --ink-5: #6b2a4e;
-
-  --hand-size-1: 34px;
-  --hand-size-2: 29px;
-  --hand-size-3: 30px;
-  --hand-size-4: 30px;
-  --hand-size-5: 27px;
+  --hand-size-1: 35px;
+  --hand-size-2: 28px;
+  --hand-size-3: 28px;
+  --hand-size-4: 34px;
+  --hand-size-5: 29px;
+  --hand-size-6: 31px;
+  --hand-size-7: 37px;
+  --hand-size-8: 34px;
+  --hand-size-9: 28px;
+  --hand-size-10: 27px;
+  --hand-size-11: 30px;
+  --hand-size-12: 34px;
+  --hand-size-13: 29px;
+  --hand-size-14: 28px;
+  --hand-size-15: 28px;
+  --hand-size-16: 30px;
   --hand-line: 1.35;
 
-  --text-title: 38px;
+  --text-title: 33px;
   --text-title-line: 1.25;
   --text-body: 16px;
   --text-body-line: 1.6;
@@ -49,9 +49,12 @@
   --line: 2px solid var(--color-text);
   --shadow-small: 3px 3px 0;
   --shadow-large: 6px 6px 0;
-  --size-note: 280px;
-  --width-page: 1120px;
+  --height-note: 290px;
+  --width-page: 1440px;
   --width-form: 480px;
+  --width-form-wide: 960px;
+  --arrow-size: 44px;
+  --gap-cards: 32px;
 
   --tilt-1: -4deg;
   --tilt-2: 3deg;
@@ -102,5 +105,6 @@ body {
   * {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

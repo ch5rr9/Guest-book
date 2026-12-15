@@ -1,14 +1,34 @@
-.list {
-  display: grid;
-  gap: var(--space-4);
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 카드가 놓이는 가로줄. 손가락으로 밀어도 넘어간다. */
+.track {
+  --cards: 1;
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--gap-cards);
+  justify-content: safe center;
+  min-width: 0;
   margin: 0;
-  padding: 0;
+  /* 기울어진 모서리와 그림자가 잘리지 않을 만큼 비워 둔다 */
+  padding: var(--space-3) var(--space-2) var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-padding-inline: var(--space-2);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   list-style: none;
 }
 
 .item {
-  width: min(var(--size-note), 100%);
-  margin: 0 auto;
+  flex: 0 0 calc((100% - (var(--cards) - 1) * var(--gap-cards)) / var(--cards));
+  min-width: 0;
+  scroll-snap-align: start;
   transform: rotate(calc(var(--tilt) * var(--tilt-scale)));
   transition: transform var(--motion-fast);
 }
@@ -20,25 +40,37 @@
 .note,
 .name {
   font-family: var(--hand), cursive;
-  font-size: var(--hand-size);
   line-height: var(--hand-line);
+}
+
+.item[data-variant="slant"] :is(.note, .name) {
+  font-style: oblique 12deg;
+}
+
+.item[data-variant="wide"] :is(.note, .name) {
+  letter-spacing: 0.12em;
 }
 
 .name {
   color: var(--color-text);
+  font-size: calc(var(--hand-size) * 0.85);
 }
 
 .note {
-  color: var(--ink);
   display: grid;
-  align-items: center;
-  min-height: var(--size-note);
+  align-content: safe center;
+  height: var(--height-note);
   margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-4);
   border: var(--line);
   border-radius: var(--radius-note);
+  overflow-y: auto;
+  scrollbar-color: var(--ink) transparent;
+  scrollbar-width: thin;
   background: var(--paper);
   box-shadow: var(--shadow-large) var(--color-text);
+  color: var(--ink);
+  font-size: calc(var(--hand-size) * var(--text-scale));
   white-space: pre-line;
 }
 
@@ -50,9 +82,9 @@
   align-items: baseline;
   column-gap: var(--space-1);
   width: fit-content;
-  max-width: calc(100% - var(--space-3));
-  margin: calc(var(--space-3) * -1) 0 0 var(--space-control);
-  padding: 0 var(--space-control);
+  max-width: calc(100% - var(--space-2));
+  margin: calc(var(--space-3) * -1) 0 0 var(--space-1);
+  padding: 0 var(--space-1);
   border: var(--line);
   border-radius: var(--radius-control);
   background: var(--color-surface);
@@ -65,14 +97,56 @@
   line-height: var(--text-small-line);
 }
 
-@media (min-width: 640px) {
-  .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.arrow {
+  flex: none;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-small) var(--color-text);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.arrow:hover {
+  box-shadow: none;
+  transform: translate(3px, 3px);
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+@media (min-width: 560px) {
+  .track {
+    --cards: 2;
   }
 }
 
-@media (min-width: 960px) {
-  .list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 800px) {
+  .track {
+    --cards: 3;
+  }
+}
+
+@media (min-width: 1000px) {
+  .track {
+    --cards: 4;
+  }
+}
+
+@media (min-width: 1200px) {
+  .track {
+    --cards: 5;
   }
 }
