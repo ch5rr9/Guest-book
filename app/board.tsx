@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { addPost, fetchPosts, type Post } from "@/lib/posts";
-import { NoteList } from "./note-list";
+import { NoteBook } from "./note-book";
 import { WriteForm } from "./write-form";
 import styles from "./board.module.css";
 
@@ -67,7 +67,7 @@ export function Board() {
       {loadState === "ready" && posts.length === 0 && (
         <p className={`${styles.notice} ${styles.empty}`}>첫 한마디를 남겨 주세요</p>
       )}
-      <NoteList posts={posts} freshId={freshId} />
+      {posts.length > 0 && <NoteBook posts={posts} freshId={freshId} />}
     </>
   );
 }

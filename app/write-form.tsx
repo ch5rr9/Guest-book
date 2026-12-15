@@ -4,7 +4,6 @@ import { useRef, useState, type CSSProperties, type SubmitEvent } from "react";
 import { noteLookFor } from "@/lib/note-style";
 import { MAX_MESSAGE, MAX_NAME, validatePost, type FieldErrors } from "@/lib/validate";
 import { RoundAlert } from "./round-alert";
-import { SmileyBadge } from "./smiley-badge";
 import styles from "./write-form.module.css";
 
 type Props = {
@@ -106,7 +105,6 @@ export function WriteForm({ onAdd, nextOrder }: Props) {
       onSubmit={handleSubmit}
       noValidate
     >
-      <SmileyBadge />
       {alertAt("form")}
       <div className={styles.group} data-alert-field>
         {alertAt("name")}

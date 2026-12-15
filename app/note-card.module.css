@@ -1,40 +1,9 @@
-.section {
-  position: relative;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-/* 카드가 놓이는 가로줄. 손가락으로 밀어도 넘어간다. */
-.track {
-  --cards: 1;
-  position: relative;
-  display: flex;
-  flex: 1;
-  gap: var(--gap-cards);
-  justify-content: safe center;
-  min-width: 0;
-  margin: 0;
-  /* 기울어지고 위아래로 엇갈린 카드와 스티커 그림자가 잘리지 않게 여백을 둔다 */
-  padding: 32px var(--space-2) 44px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-behavior: smooth;
-  scroll-padding-inline: var(--space-2);
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  list-style: none;
-}
-
 .item {
   position: relative;
   z-index: 1;
-  flex: 0 0 calc((100% - (var(--cards) - 1) * var(--gap-cards)) / var(--cards));
+  flex: 1;
   min-width: 0;
-  scroll-snap-align: start;
+  max-width: 260px;
   transform: translateY(calc(var(--stagger) * var(--stagger-scale)))
     rotate(calc(var(--tilt) * var(--tilt-scale)));
   transition:
@@ -177,53 +146,4 @@
   color: var(--color-text);
   font-size: 12px;
   line-height: var(--text-small-line);
-}
-
-.arrow {
-  flex: none;
-  width: var(--arrow-size);
-  height: var(--arrow-size);
-  padding: 0;
-  border: var(--line);
-  border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-small) var(--color-text);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform var(--motion-fast),
-    box-shadow var(--motion-fast),
-    background var(--motion-fast);
-}
-
-.arrow:hover {
-  background: var(--color-accent);
-  box-shadow: none;
-  transform: translate(3px, 3px);
-}
-
-@media (min-width: 560px) {
-  .track {
-    --cards: 2;
-  }
-}
-
-@media (min-width: 800px) {
-  .track {
-    --cards: 3;
-  }
-}
-
-@media (min-width: 1000px) {
-  .track {
-    --cards: 4;
-  }
-}
-
-@media (min-width: 1200px) {
-  .track {
-    --cards: 5;
-  }
 }

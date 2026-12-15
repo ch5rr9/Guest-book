@@ -11,6 +11,11 @@
   --color-alert: #fce055;
   --color-highlight: #f7b2e8;
   --color-error: #b3261e;
+  --color-desk: #f4dfba;
+  --color-desk-shade: #c9ab7c;
+  --color-cover: #2b5148;
+  --color-foil: #f0cf7e;
+  --color-page: #fbf5e6;
 
   --hand-size-1: 34px;
   --hand-size-2: 27px;
@@ -53,7 +58,8 @@
   --radius-pad: 14px;
   --shadow-card: 3px 5px 0 rgba(30, 30, 28, 0.1);
   --shadow-card-hover: 7px 12px 0 rgba(30, 30, 28, 0.12);
-  --height-note: 300px;
+  --height-note: 270px;
+  --height-book: 480px;
   --width-page: 1320px;
   --width-form: 460px;
   --width-form-wide: 900px;

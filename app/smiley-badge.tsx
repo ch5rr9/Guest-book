@@ -1,7 +1,7 @@
 import styles from "./smiley-badge.module.css";
 
-// 메모장 오른쪽 위 모서리에 붙는 동그란 스마일 스티커. 꾸밈이라 화면 읽기 프로그램에는 숨긴다.
-export function SmileyBadge() {
+// 넓은 화면(800px 이상)에서 카드 목록 오른쪽 위를 장식하는 회전 무지개 스마일 배지.
+export function SmileyRingBadge() {
   return (
     <div className={styles.badge} aria-hidden="true">
       <svg className={styles.badgeRing} viewBox="0 0 120 120">

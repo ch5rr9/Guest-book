@@ -1,0 +1,33 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene[data-side="left"] .drawing,
+.scene[data-side="right"] .drawing {
+  width: 200%;
+}
+
+.scene[data-side="right"] .drawing {
+  left: -100%;
+}
+
+/* 마우스를 움직이면(--look, -1~1) 앞쪽 겹일수록 많이 움직여 깊이가 느껴진다 */
+.layer {
+  transform: translateX(calc(var(--look, 0) * var(--depth) * -1px));
+  transition: transform 300ms ease-out;
+}
+
+.paperShadow {
+  fill: #14182a;
+  opacity: 0.13;
+  transform: translateY(-5px);
+}
