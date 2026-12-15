@@ -11,7 +11,7 @@ export type Post = {
 const COLUMNS = "id, name, message, created_at";
 const MAX_POSTS = 200;
 
-// GET: 최신순으로 최근 200개. 시각이 같으면 번호가 큰 글이 먼저 온다.
+// GET: 최신순으로 최근 200개. 시각이 같으면 번호 순서로 고정한다.
 export async function fetchPosts(): Promise<Post[]> {
   const { data, error } = await getSupabase()
     .from("posts")

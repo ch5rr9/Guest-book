@@ -1,6 +1,6 @@
 -- posts 표와 권한. Supabase의 SQL Editor에서 한 번 실행한다.
 create table public.posts (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) <= 20 and name ~ '\S'),
   message text not null check (char_length(message) <= 100 and message ~ '\S'),
   created_at timestamptz not null default now()
