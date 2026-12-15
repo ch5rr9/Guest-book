@@ -1,0 +1,5 @@
+.error {
+  margin: 0 0 var(--space-4);
+  color: var(--color-error);
+  text-align: center;
+}

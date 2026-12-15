@@ -38,3 +38,8 @@
 .button:hover {
   background: var(--color-accent-hover);
 }
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
