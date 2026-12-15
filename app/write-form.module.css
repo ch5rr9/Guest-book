@@ -1,0 +1,40 @@
+.form {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--width-form);
+  margin: 0 auto var(--space-5);
+}
+
+.label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 500;
+}
+
+.field {
+  width: 100%;
+  padding: var(--space-control) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.button {
+  padding: var(--space-control) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+
+.button:hover {
+  background: var(--color-accent-hover);
+}
