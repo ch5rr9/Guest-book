@@ -6,24 +6,40 @@ import { NoteList } from "./note-list";
 import { WriteForm } from "./write-form";
 import styles from "./board.module.css";
 
+type LoadState = "loading" | "ready" | "failed";
+
 export function Board() {
   const [posts, setPosts] = useState<Post[]>([]);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  // "다시 시도"를 누를 때마다 1씩 늘고, 그때마다 다시 불러온다.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let ignore = false;
     fetchPosts()
-      .then((loaded) =>
+      .then((loaded) => {
+        if (ignore) return;
         // 불러오는 사이에 남긴 글이 있으면 지우지 않고 위에 둔다.
         setPosts((current) => [
           ...current.filter((post) => !loaded.some(({ id }) => id === post.id)),
           ...loaded,
-        ]),
-      )
+        ]);
+        setLoadState("ready");
+      })
       .catch((error) => {
+        if (ignore) return;
         console.error("글 불러오기 실패", error);
-        setLoadFailed(true);
+        setLoadState("failed");
       });
-  }, []);
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
+
+  function retry() {
+    setLoadState("loading");
+    setAttempt((count) => count + 1);
+  }
 
   async function handleAdd(name: string, message: string) {
     const saved = await addPost(name, message);
@@ -33,10 +49,21 @@ export function Board() {
   return (
     <>
       <WriteForm onAdd={handleAdd} />
-      {loadFailed && (
-        <p role="alert" className={styles.error}>
-          노트를 불러오지 못했어요
+      {loadState === "loading" && (
+        <p role="status" className={styles.notice}>
+          노트를 펼치는 중이에요
         </p>
+      )}
+      {loadState === "failed" && (
+        <div role="alert" className={styles.notice}>
+          <p className={styles.error}>노트를 불러오지 못했어요</p>
+          <button type="button" className={styles.retry} onClick={retry}>
+            다시 시도
+          </button>
+        </div>
+      )}
+      {loadState === "ready" && posts.length === 0 && (
+        <p className={styles.notice}>첫 한마디를 남겨 주세요</p>
       )}
       <NoteList posts={posts} />
     </>
