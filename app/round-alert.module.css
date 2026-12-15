@@ -1,13 +1,18 @@
-/* 쓰기 칸(.form)의 바로 위 가운데에 뜬다 */
-.circle {
+/* 고칠 칸(또는 쓰기 칸 전체)의 바로 위 가운데에 뜬다 */
+.anchor {
   position: absolute;
   z-index: 1;
   bottom: calc(100% + var(--space-1));
   left: calc(50% - var(--alert-size) / 2);
-  display: grid;
-  place-items: center;
   width: var(--alert-size);
   height: var(--alert-size);
+}
+
+.circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
   border-radius: 50%;
   border: var(--line);
   background: var(--color-alert);
@@ -17,6 +22,9 @@
 }
 
 .text {
+  /* 닫기 버튼 자리를 비우고, 글씨가 둥근 가장자리에 닿지 않게 한다 */
+  max-width: 96%;
+  padding-bottom: var(--space-1);
   font-family: var(--font-hand-1), cursive;
   font-size: var(--alert-text);
   line-height: var(--hand-line);

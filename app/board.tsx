@@ -41,8 +41,8 @@ export function Board() {
     setAttempt((count) => count + 1);
   }
 
-  async function handleAdd(name: string, message: string) {
-    const saved = await addPost(name, message);
+  async function handleAdd(id: string, name: string, message: string) {
+    const saved = await addPost(id, name, message);
     setPosts((current) => [saved, ...current.filter(({ id }) => id !== saved.id)]);
   }
 

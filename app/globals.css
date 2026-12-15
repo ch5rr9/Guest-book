@@ -66,7 +66,7 @@
   --motion-fast: 160ms ease-out;
 
   --alert-size: 180px;
-  --alert-text: 22px;
+  --alert-text: 20px;
   --motion-alert: 260ms ease-out;
 }
 
@@ -75,7 +75,7 @@
     --text-title: 68px;
     --tilt-scale: 1;
     --alert-size: 216px;
-    --alert-text: 26px;
+    --alert-text: 24px;
   }
 }
 

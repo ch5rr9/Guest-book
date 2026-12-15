@@ -11,6 +11,12 @@ export type Post = {
 const COLUMNS = "id, name, message, created_at";
 const MAX_POSTS = 200;
 
+// 이만큼 기다려도 답이 없으면 실패로 본다.
+const TIMEOUT_MS = 15_000;
+
+// 같은 번호의 글이 이미 있을 때 표가 돌려주는 오류 번호
+const DUPLICATE = "23505";
+
 // GET: 최신순으로 최근 200개. 시각이 같으면 번호 순서로 고정한다.
 export async function fetchPosts(): Promise<Post[]> {
   const { data, error } = await getSupabase()
@@ -18,20 +24,31 @@ export async function fetchPosts(): Promise<Post[]> {
     .select(COLUMNS)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(MAX_POSTS);
+    .limit(MAX_POSTS)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
   if (error) throw error;
   return data;
 }
 
-// POST: 이름과 한마디만 보내고, 저장된 글 하나를 돌려받는다.
-export async function addPost(name: string, message: string): Promise<Post> {
-  const { data, error } = await getSupabase()
-    .from("posts")
-    .insert({ name: name.trim(), message: message.trim() })
+// POST: 번호, 이름, 한마디를 보내고 저장된 글 하나를 돌려받는다.
+// 저장됐는데 답만 끊긴 글을 같은 번호로 다시 보내면, 새로 만들지 않고 있던 글을 돌려준다.
+export async function addPost(id: string, name: string, message: string): Promise<Post> {
+  const posts = getSupabase().from("posts");
+  const { data, error } = await posts
+    .insert({ id, name: name.trim(), message: message.trim() })
     .select(COLUMNS)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
     .single();
-  if (error) throw error;
-  return data;
+  if (!error) return data;
+  if (error.code !== DUPLICATE) throw error;
+
+  const saved = await posts
+    .select(COLUMNS)
+    .eq("id", id)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+    .single();
+  if (saved.error) throw saved.error;
+  return saved.data;
 }
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR", {

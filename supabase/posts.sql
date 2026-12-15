@@ -1,8 +1,8 @@
--- posts 표와 권한. Supabase의 SQL Editor에서 한 번 실행한다.
+-- posts 표를 처음 만들 때 한 번 실행한다. 이어서 posts-rules.sql도 실행한다.
 create table public.posts (
   id uuid primary key default gen_random_uuid(),
-  name text not null check (char_length(name) <= 20 and name ~ '\S'),
-  message text not null check (char_length(message) <= 100 and message ~ '\S'),
+  name text not null,
+  message text not null,
   created_at timestamptz not null default now()
 );
 
@@ -10,7 +10,6 @@ create table public.posts (
 alter table public.posts enable row level security;
 revoke all on public.posts from anon, authenticated;
 grant select on public.posts to anon;
-grant insert (name, message) on public.posts to anon;
 
 create policy "누구나 읽기" on public.posts for select to anon using (true);
 create policy "누구나 쓰기" on public.posts for insert to anon with check (true);
