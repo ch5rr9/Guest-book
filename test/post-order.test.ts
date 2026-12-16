@@ -2,8 +2,8 @@
 // 가짜 글만 쓴다. 실제 Supabase 표에는 연결하지 않는다.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { newestFirst } from "./post-order.ts";
-import { fetchPosts, type Post } from "./posts.ts";
+import { newestFirst } from "../lib/post-order.ts";
+import { fetchPosts, type Post } from "../lib/posts.ts";
 
 function note(id: string, created_at: string): Post {
   return { id, name: "친구", message: `${id} 글`, created_at };
