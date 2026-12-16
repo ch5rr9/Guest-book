@@ -11,6 +11,15 @@ export type Post = {
 // 고치려는 글이 이미 지워졌을 때
 export class GoneError extends Error {}
 
+// 관리자 비밀번호 때문에 막혔을 때. lines는 화면에 보여 줄 이유
+export class PinError extends Error {
+  lines: string[];
+  constructor(lines: string[]) {
+    super(lines.join(" "));
+    this.lines = lines;
+  }
+}
+
 const COLUMNS = "id, name, message, created_at";
 const MAX_POSTS = 200;
 
@@ -54,28 +63,66 @@ export async function addPost(id: string, name: string, message: string): Promis
   return saved.data;
 }
 
-// PATCH: 이름과 한마디를 고치고, 고친 글을 돌려받는다.
-export async function editPost(id: string, name: string, message: string): Promise<Post> {
-  const { data, error } = await getSupabase()
-    .from("posts")
-    .update({ name: name.trim(), message: message.trim() })
-    .eq("id", id)
-    .select(COLUMNS)
-    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) throw new GoneError("이미 지워진 글");
-  return data;
-}
+// supabase/admin-pin.sql의 함수들이 돌려주는 답
+type PinAnswer =
+  | { status: "ok"; post?: Post }
+  | { status: "gone" }
+  | { status: "wrong"; left: number }
+  | { status: "locked"; minutes: number }
+  | { status: "unset" };
 
-// DELETE: 글 하나를 지운다. 다른 친구가 먼저 지웠어도 성공으로 본다.
-export async function deletePost(id: string): Promise<void> {
-  const { error } = await getSupabase()
-    .from("posts")
-    .delete()
-    .eq("id", id)
+// 비밀번호가 필요한 일을 표에 부탁한다. 비밀번호는 표가 검사하고, 막히면 이유를 알린다.
+async function askWithPin(work: string, values: Record<string, string>) {
+  const { data, error } = await getSupabase()
+    .rpc(work, values)
     .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
   if (error) throw error;
+  const answer = data as PinAnswer;
+  switch (answer.status) {
+    case "ok":
+      return answer;
+    case "gone":
+      throw new GoneError("이미 지워진 글");
+    case "wrong":
+      throw new PinError(["비밀번호가 달라요.", `${answer.left}번 더 틀리면 잠겨요.`]);
+    case "locked":
+      throw new PinError(["여러 번 틀려서 잠겼어요.", `${waitText(answer.minutes)} 뒤에 해 주세요.`]);
+    case "unset":
+      throw new PinError(["아직 비밀번호를", "정하지 않았어요."]);
+    default:
+      throw new Error("알 수 없는 답");
+  }
+}
+
+function waitText(minutes: number): string {
+  return minutes < 60 ? `${minutes}분` : `${Math.ceil(minutes / 60)}시간`;
+}
+
+// 관리자 비밀번호가 맞는지 확인한다. 틀리면 PinError
+export async function checkPin(pin: string): Promise<void> {
+  await askWithPin("check_admin_pin", { pin });
+}
+
+// PATCH: 이름과 한마디를 고치고, 고친 글을 돌려받는다.
+export async function editPost(
+  pin: string,
+  id: string,
+  name: string,
+  message: string,
+): Promise<Post> {
+  const { post } = await askWithPin("edit_post", {
+    pin,
+    post_id: id,
+    new_name: name.trim(),
+    new_message: message.trim(),
+  });
+  if (!post) throw new Error("고친 글이 오지 않음");
+  return post;
+}
+
+// DELETE: 글 하나를 지운다. 다른 사람이 먼저 지웠어도 성공으로 본다.
+export async function deletePost(pin: string, id: string): Promise<void> {
+  await askWithPin("delete_post", { pin, post_id: id });
 }
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR", {

@@ -21,22 +21,19 @@ alter table public.posts
 revoke insert, update, delete on public.posts from public, anon, authenticated;
 grant insert (id, name, message) on public.posts to anon;
 
--- 모든 글을 누구나 이름과 한마디를 고치고, 지울 수 있다
-grant update (name, message), delete on public.posts to anon;
+-- 표를 바로 고치거나 지우는 길은 막는다. 관리자 비밀번호로 하는 방법은 admin-pin.sql에 있다
 drop policy if exists "누구나 고치기" on public.posts;
 drop policy if exists "누구나 지우기" on public.posts;
-create policy "누구나 고치기" on public.posts for update to anon using (true) with check (true);
-create policy "누구나 지우기" on public.posts for delete to anon using (true);
 
 commit;
 
--- 아래 표에 "규칙 2개", "막힘", "됨"이 보이면 성공이다
+-- 아래 표에 "규칙 2개", "막힘", "막힘"이 보이면 성공이다
 select
   '규칙 ' || count(*) || '개' as "글자 규칙",
   case when has_column_privilege('anon', 'public.posts', 'created_at', 'insert')
     then '안 막힘' else '막힘' end as "시각 꾸미기",
   case when has_table_privilege('anon', 'public.posts', 'delete')
-    then '됨' else '안 됨' end as "수정, 삭제"
+    then '안 막힘' else '막힘' end as "바로 지우기"
 from pg_constraint
 where conrelid = 'public.posts'::regclass
   and conname in ('posts_name_rule', 'posts_message_rule');

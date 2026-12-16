@@ -55,13 +55,13 @@ export function Board() {
     setPosts((current) => newestFirst([saved, ...current.filter(({ id }) => id !== saved.id)]));
   }
 
-  async function handleEdit(id: string, name: string, message: string) {
-    const edited = await editPost(id, name, message);
+  async function handleEdit(pin: string, id: string, name: string, message: string) {
+    const edited = await editPost(pin, id, name, message);
     setPosts((current) => current.map((post) => (post.id === id ? edited : post)));
   }
 
-  async function handleDelete(id: string) {
-    await deletePost(id);
+  async function handleDelete(pin: string, id: string) {
+    await deletePost(pin, id);
     setPosts((current) => current.filter((post) => post.id !== id));
   }
 

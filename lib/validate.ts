@@ -27,3 +27,10 @@ export function validatePost(name: string, message: string): FieldErrors {
 
   return errors;
 }
+
+export const PIN_LENGTH = 4;
+
+// 관리자 비밀번호가 숫자 4자리인지 본다. 맞는 번호인지는 표가 검사한다.
+export function validatePin(pin: string): string | undefined {
+  return /^[0-9]{4}$/.test(pin) ? undefined : `숫자 ${PIN_LENGTH}자리를 적어 주세요.`;
+}

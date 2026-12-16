@@ -26,6 +26,43 @@
   line-height: 1.4;
 }
 
+/* 공사장 띠처럼 노랑과 검정 줄무늬를 두른 출입금지 팻말 */
+.keepOut {
+  margin: 0;
+  padding: 16px 10px;
+  border: var(--line);
+  border-radius: var(--radius-sticker);
+  background:
+    repeating-linear-gradient(-45deg, var(--color-text) 0 10px, var(--color-alert) 10px 20px) top / 100% 9px no-repeat,
+    repeating-linear-gradient(-45deg, var(--color-text) 0 10px, var(--color-alert) 10px 20px) bottom / 100% 9px no-repeat,
+    var(--color-alert);
+  font-size: 22px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.keepOut::before {
+  content: "🚫 " / "";
+}
+
+.pin {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pin .field {
+  width: 180px;
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  /* 마지막 글자 뒤의 간격만큼 밀어 가운데를 맞춘다 */
+  padding-left: calc(13px + 0.4em);
+  text-align: center;
+}
+
 .group {
   display: grid;
   gap: 6px;
