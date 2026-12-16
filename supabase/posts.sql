@@ -6,7 +6,7 @@ create table public.posts (
   created_at timestamptz not null default now()
 );
 
--- 출입 규칙: 누구나 읽기와 새 글 쓰기만 할 수 있다
+-- 출입 규칙: 누구나 읽고 새 글을 쓸 수 있다. 고치기와 지우기는 posts-rules.sql에서 더한다
 alter table public.posts enable row level security;
 revoke all on public.posts from anon, authenticated;
 grant select on public.posts to anon;

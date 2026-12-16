@@ -1,0 +1,111 @@
+/* 화면 가운데에 뜨는 쪽지 모양 창 */
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: none;
+  padding: 24px 22px 26px;
+  border: var(--line);
+  border-radius: var(--radius-pad);
+  background: var(--color-page);
+  box-shadow: var(--shadow-cta) var(--color-text);
+  color: var(--color-text);
+  overflow: visible;
+}
+
+.dialog::backdrop {
+  background: rgba(30, 30, 28, 0.45);
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.group {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.field {
+  width: 100%;
+  padding: 9px 13px;
+  border: var(--line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* 휴대폰이 입력할 때 화면을 확대하지 않는 크기 */
+  font: 400 16px / 1.5 var(--font-ui), sans-serif;
+  resize: none;
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: var(--shadow-small) var(--color-error);
+}
+
+.quote {
+  max-height: 160px;
+  margin: 0;
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: var(--radius-note);
+  background: var(--color-surface);
+  overflow-y: auto;
+  white-space: pre-line;
+}
+
+.warning {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.button {
+  padding: 10px 20px;
+  border: var(--line);
+  border-radius: var(--radius-sticker);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button[data-tone="save"] {
+  background: var(--color-accent);
+}
+
+.button[data-tone="delete"] {
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
+.button:hover:not(:disabled) {
+  box-shadow: var(--shadow-small) var(--color-text);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* 동그란 알림을 창 위쪽 가운데에 겹쳐 띄운다 */
+.alert {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--alert-size) * 0.48);
+  right: 0;
+  left: 0;
+  height: 0;
+}

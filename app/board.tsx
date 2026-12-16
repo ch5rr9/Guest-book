@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addPost, fetchPosts, type Post } from "@/lib/posts";
+import { addPost, deletePost, editPost, fetchPosts, type Post } from "@/lib/posts";
 import { Confetti } from "./confetti";
 import { NoteBook } from "./note-book";
+import { NoteDialog, type NoteAction } from "./note-dialog";
 import { WriteForm } from "./write-form";
 import styles from "./board.module.css";
 
@@ -13,6 +14,8 @@ export function Board() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [freshId, setFreshId] = useState<string | null>(null);
+  // 지금 고치거나 지우려는 쪽지
+  const [acting, setActing] = useState<{ post: Post; action: NoteAction } | null>(null);
   // "다시 시도"를 누를 때마다 1씩 늘고, 그때마다 다시 불러온다.
   const [attempt, setAttempt] = useState(0);
 
@@ -49,6 +52,16 @@ export function Board() {
     setPosts((current) => [saved, ...current.filter(({ id }) => id !== saved.id)]);
   }
 
+  async function handleEdit(id: string, name: string, message: string) {
+    const edited = await editPost(id, name, message);
+    setPosts((current) => current.map((post) => (post.id === id ? edited : post)));
+  }
+
+  async function handleDelete(id: string) {
+    await deletePost(id);
+    setPosts((current) => current.filter((post) => post.id !== id));
+  }
+
   return (
     <>
       <WriteForm onAdd={handleAdd} nextOrder={loadState === "ready" ? posts.length : null} />
@@ -68,7 +81,22 @@ export function Board() {
       {loadState === "ready" && posts.length === 0 && (
         <p className={`${styles.notice} ${styles.empty}`}>첫 한마디를 남겨 주세요</p>
       )}
-      {posts.length > 0 && <NoteBook posts={posts} freshId={freshId} />}
+      {posts.length > 0 && (
+        <NoteBook
+          posts={posts}
+          freshId={freshId}
+          onAct={(post, action) => setActing({ post, action })}
+          busy={acting !== null}
+        />
+      )}
+      {acting && (
+        <NoteDialog
+          {...acting}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          onClose={() => setActing(null)}
+        />
+      )}
       {freshId && <Confetti key={freshId} />}
     </>
   );

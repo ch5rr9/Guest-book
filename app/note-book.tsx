@@ -11,7 +11,8 @@ import {
   type TouchEvent,
 } from "react";
 import type { Post } from "@/lib/posts";
-import { BookPage, type Side } from "./book-page";
+import { BlankPage, BookPage, type Side } from "./book-page";
+import type { NoteAction } from "./note-dialog";
 import { SmileyRingBadge } from "./smiley-badge";
 import styles from "./note-book.module.css";
 
@@ -19,10 +20,13 @@ import styles from "./note-book.module.css";
 const STRIPS = 6;
 // 책장 하나가 넘어가는 시간(밀리초). CSS에도 같은 값을 넘겨준다.
 const TURN_MS = 650;
-// 표지를 여닫을 때는 속지 몇 장이 STAGGER_MS 간격으로 뒤따라 넘어간다.
-const COVER_TURN_MS = 750;
-const STAGGER_MS = 130;
-const EXTRA_SHEETS = 3;
+// 책을 여닫을 때 표지와 쪽지가 붙은 종이가 넘어가는 시간
+const COVER_TURN_MS = 560;
+// 그 사이에 낀, 쪽지가 없는 종이가 넘어가는 시간과 장수
+const BLANK_TURN_MS = 300;
+const BLANK_SHEETS = 2;
+// 종이가 잇따라 넘어가는 간격
+const STAGGER_MS = 70;
 // 덮인 책을 통째로 뒤집는 시간
 const FLIP_MS = 900;
 // 덮인 앞표지와 뒷면을 보여 주는 시간. 이만큼 기다렸다가 저절로 넘긴다.
@@ -68,13 +72,35 @@ function waitTime(posts: Post[]) {
 type Direction = "next" | "back";
 type Turn = { id: number; to: number; direction: Direction };
 
+// 종이 한 장이 넘어가기 전에 기다리는 시간과 넘어가는 시간
+type Pace = { wait: number; time: number };
+
+// 잇따라 넘어가는 종이들의 때를 정한다. 빠른 종이가 앞선 종이를 뚫고 나가지 않게,
+// 앞 종이보다 STAGGER_MS만큼 늦게 시작하고 늦게 끝나게 한다.
+function paceSheets(times: number[]) {
+  const paces: Pace[] = [];
+  for (const time of times) {
+    const before = paces.at(-1);
+    const wait = before ? Math.max(before.wait, before.wait + before.time - time) + STAGGER_MS : 0;
+    paces.push({ wait, time });
+  }
+  return paces;
+}
+
 // 두 자리 사이를 어떻게 넘길지 정한다. flip은 덮인 책을 통째로 뒤집는 것이다.
-function turnPlan(from: number, to: number) {
-  if (isClosed(from) && isClosed(to)) return { kind: "flip", time: FLIP_MS } as const;
-  const time = COVER_TURN_MS + STAGGER_MS * EXTRA_SHEETS;
-  if (from === FRONT || to === FRONT) return { kind: "front", time } as const;
-  if (from === BACK || to === BACK) return { kind: "back", time } as const;
-  return { kind: "page", time: TURN_MS } as const;
+// paces는 위에 놓인 종이부터 적은 때이고, time은 다 넘어갈 때까지 걸리는 시간이다.
+function turnPlan(from: number, to: number, two: boolean) {
+  if (isClosed(from) && isClosed(to)) return { kind: "flip", time: FLIP_MS, paces: [] } as const;
+  const front = from === FRONT || to === FRONT;
+  const back = from === BACK || to === BACK;
+  if (!front && !back) return { kind: "page", time: TURN_MS, paces: paceSheets([TURN_MS]) } as const;
+  const times = [COVER_TURN_MS, ...Array<number>(BLANK_SHEETS).fill(BLANK_TURN_MS)];
+  // 한 쪽만 보일 때 뒤표지는 맨 밑에 깔려 있어 넘기지 않는다.
+  if (front || two) times.push(COVER_TURN_MS);
+  // 뒤로 넘길 때는 밑에 놓인 종이부터 넘어간다.
+  const paces = to < from ? paceSheets(times.reverse()).reverse() : paceSheets(times);
+  const time = Math.max(...paces.map((pace) => pace.wait + pace.time));
+  return { kind: front ? "front" : "back", time, paces } as const;
 }
 
 // 바로 옆자리. 뒷면 다음은 앞표지, 앞표지 앞은 뒷면이다.
@@ -149,9 +175,15 @@ function BackCover() {
 }
 
 // freshId: 방금 남긴 글의 번호. 글이 하나 이상 있을 때만 쓴다.
-type Props = { posts: Post[]; freshId: string | null };
+// onAct: 쪽지의 수정, 삭제 버튼을 눌렀을 때. busy: 그 창이 떠 있어서 책장을 저절로 넘기지 않을 때.
+type Props = {
+  posts: Post[];
+  freshId: string | null;
+  onAct: (post: Post, action: NoteAction) => void;
+  busy: boolean;
+};
 
-export function NoteBook({ posts, freshId }: Props) {
+export function NoteBook({ posts, freshId, onAct, busy }: Props) {
   const { pages, cards } = useLayout();
   const perSpread = pages * cards;
   const last = Math.ceil(posts.length / perSpread) - 1;
@@ -183,7 +215,8 @@ export function NoteBook({ posts, freshId }: Props) {
   const inBook = (at: number) => (at === BACK ? BACK : Math.min(at, last));
   const from = inBook(spot);
   const to = turn ? inBook(turn.to) : from;
-  const plan = turn && turnPlan(from, to);
+  const two = pages === 2;
+  const plan = turn && turnPlan(from, to, two);
   const turnTime = plan?.time ?? 0;
 
   function go(direction: Direction) {
@@ -209,7 +242,7 @@ export function NoteBook({ posts, freshId }: Props) {
   }, [turn, turnTime]);
 
   // 한 장씩 저절로 넘긴다. 처음 표지를 열 때만은 책에 마우스가 올라와 있어도 기다리지 않는다.
-  const held = paused && !(from === FRONT && !moved);
+  const held = busy || (paused && !(from === FRONT && !moved));
   useEffect(() => {
     if (held || turn || prefersStill()) return;
     const wait = isClosed(from) ? COVER_MS : waitTime(posts.slice(from * perSpread, (from + 1) * perSpread));
@@ -256,12 +289,11 @@ export function NoteBook({ posts, freshId }: Props) {
         side={side}
         still={still}
         freshId={moved ? null : freshId}
+        onAct={onAct}
       />
     );
   }
 
-  const plain = <div className={styles.plain} />;
-  const two = pages === 2;
   const goingBack = turn?.direction === "back";
   // 넘어가는 종이의 앞면은 책에서 앞선 자리(lower)의 오른쪽, 뒷면은 뒤선 자리(upper)의 왼쪽이다.
   const lower = Math.min(from, to);
@@ -269,30 +301,42 @@ export function NoteBook({ posts, freshId }: Props) {
   const rightSide = two ? "right" : "whole";
   // 들리는 면은 지금 모습으로, 내려앉는 면은 다 넘어간 때의 모습으로 멈춰 둔다.
   const frontFace = () => page(lower, rightSide, goingBack ? turnTime : 0);
-  const backFace = () => (two ? page(upper, "left", goingBack ? 0 : turnTime) : plain);
-  const inside = (side: "left" | "right") => (
+  const backFace = () =>
+    two ? page(upper, "left", goingBack ? 0 : turnTime) : <BlankPage index={lower} side="whole" />;
+
+  // 쪽지가 없는 종이. 실제 책장처럼 앞면은 index 풍경의 오른쪽, 뒷면은 그다음 풍경의 왼쪽이다.
+  const blankFront = (index: number) => <BlankPage index={index} side={rightSide} />;
+  const blankBack = (index: number) => <BlankPage index={index + 1} side={two ? "left" : "whole"} />;
+  const blanks = (first: number) =>
+    Array.from({ length: BLANK_SHEETS }, (_, offset): Sheet => ({
+      front: blankFront(first + offset),
+      back: blankBack(first + offset),
+    }));
+  const inside = (side: "left" | "right", scene: ReactNode) => (
     <div className={styles.coverInside} data-side={side}>
-      {plain}
+      {scene}
     </div>
   );
 
   // 위에 놓인 종이부터 차례로 적는다.
-  const blank: Sheet = { front: plain, back: plain };
   let sheets: Sheet[] = [];
   if (plan?.kind === "page") {
     sheets = [{ front: frontFace(), back: backFace() }];
   } else if (plan?.kind === "front") {
+    // 마지막 종이의 뒷면이 첫 쪽(upper)이 되도록 거꾸로 세어 풍경을 잇는다.
+    const first = upper - 1 - BLANK_SHEETS;
     sheets = [
-      { front: <Cover />, back: inside("left"), stiff: true },
-      ...Array<Sheet>(EXTRA_SHEETS - 1).fill(blank),
-      { front: plain, back: backFace() },
+      { front: <Cover />, back: inside("left", blankBack(first - 1)), stiff: true },
+      ...blanks(first),
+      { front: blankFront(upper - 1), back: two ? backFace() : blankBack(upper - 1) },
     ];
   } else if (plan?.kind === "back") {
     sheets = [
-      { front: frontFace(), back: plain },
-      ...Array<Sheet>(EXTRA_SHEETS - 1).fill(blank),
-      // 한 쪽만 보일 때는 뒷면이 맨 밑에 깔려 있어 넘기지 않는다.
-      ...(two ? [{ front: inside("right"), back: <BackCover />, stiff: true }] : []),
+      { front: frontFace(), back: blankBack(lower) },
+      ...blanks(lower + 1),
+      ...(two
+        ? [{ front: inside("right", blankFront(lower + 1 + BLANK_SHEETS)), back: <BackCover />, stiff: true }]
+        : []),
     ];
   }
 
@@ -329,12 +373,7 @@ export function NoteBook({ posts, freshId }: Props) {
           data-pages={pages}
           data-kind={plan?.kind}
           data-direction={turn?.direction}
-          style={
-            {
-              "--turn": `${plan?.kind === "page" ? TURN_MS : COVER_TURN_MS}ms`,
-              "--total": `${turnTime}ms`,
-            } as CSSProperties
-          }
+          style={{ "--total": `${turnTime}ms` } as CSSProperties}
           onTouchStart={startTouch}
           onTouchEnd={endTouch}
           onTouchCancel={() => hold("touch", false)}
@@ -369,7 +408,8 @@ export function NoteBook({ posts, freshId }: Props) {
                   direction={turn?.direction ?? "next"}
                   style={
                     {
-                      "--wait": `${(goingBack ? sheets.length - 1 - index : index) * STAGGER_MS}ms`,
+                      "--turn": `${plan?.paces[index].time}ms`,
+                      "--wait": `${plan?.paces[index].wait}ms`,
                       "--lift": `${sheets.length - 1 - index}px`,
                     } as CSSProperties
                   }

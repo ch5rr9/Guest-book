@@ -20,6 +20,10 @@
   left: -100%;
 }
 
+.scene[data-simple="true"] * {
+  animation: none;
+}
+
 /* 마우스를 움직이면(--look, -1~1) 앞쪽 겹일수록 많이 움직여 깊이가 느껴진다 */
 .layer {
   transform: translateX(calc(var(--look, 0) * var(--depth) * -1px));

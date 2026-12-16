@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { noteLookFor } from "@/lib/note-style";
 import { formatKoreanTime, type Post } from "@/lib/posts";
+import type { NoteAction } from "./note-dialog";
 import styles from "./note-card.module.css";
 
 // 긴 글은 글씨를 줄여 카드 안에 들어가게 한다.
@@ -30,9 +31,14 @@ function noteStyle(post: Post, order: number) {
 }
 
 // order: 노트에 붙은 순서(가장 오래된 글이 0). fresh: 방금 남긴 글이면 톡 붙는 움직임을 보여 준다.
-type Props = { post: Post; order: number; fresh: boolean };
+type Props = {
+  post: Post;
+  order: number;
+  fresh: boolean;
+  onAct: (post: Post, action: NoteAction) => void;
+};
 
-export function NoteCard({ post, order, fresh }: Props) {
+export function NoteCard({ post, order, fresh, onAct }: Props) {
   const look = noteLookFor(order);
   return (
     <li
@@ -54,6 +60,14 @@ export function NoteCard({ post, order, fresh }: Props) {
           {formatKoreanTime(post.created_at)}
         </time>
       </p>
+      <div className={styles.tools}>
+        <button type="button" onClick={() => onAct(post, "edit")} aria-label={`${post.name}의 쪽지 수정`}>
+          수정
+        </button>
+        <button type="button" onClick={() => onAct(post, "delete")} aria-label={`${post.name}의 쪽지 삭제`}>
+          삭제
+        </button>
+      </div>
     </li>
   );
 }

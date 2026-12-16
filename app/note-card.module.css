@@ -161,3 +161,29 @@
   font-size: 12px;
   line-height: var(--text-small-line);
 }
+
+/* 수정, 삭제 버튼. 이름 스티커와 같은 쪽 아래에 놓는다. */
+.tools {
+  display: flex;
+  gap: var(--space-1);
+  margin: 12px 12px 0;
+}
+
+.item[data-sticker-side="right"] .tools {
+  justify-content: flex-end;
+}
+
+.tools button {
+  min-height: 34px;
+  padding: 4px 14px;
+  border: var(--line);
+  border-radius: var(--radius-sticker);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 700 var(--text-small) / var(--text-small-line) var(--font-ui), sans-serif;
+  cursor: pointer;
+}
+
+.tools button:hover {
+  background: var(--color-accent);
+}

@@ -63,10 +63,13 @@ type Props = {
   index: number;
   // 책을 양쪽으로 펼쳤을 때 한 장의 풍경을 왼쪽과 오른쪽이 반씩 나눠 보여 준다.
   side: "left" | "right" | "whole";
+  // 휙 지나가는 빈 종이에 그릴 때. 버스나 구름처럼 움직이는 것을 빼고 멈춘 그림으로 가볍게 그린다.
+  simple?: boolean;
 };
 
-export function PageScene({ index, side }: Props) {
-  const scene = SCENES[index % SCENES.length];
+export function PageScene({ index, side, simple = false }: Props) {
+  // 빈 종이는 첫 풍경보다 앞선 번호(-1, -2)도 쓴다.
+  const scene = SCENES[((index % SCENES.length) + SCENES.length) % SCENES.length];
   const [back, middle, near, front] = scene.hills;
   const window = scene.lit ? "#ffe08a" : "#ffffff";
   const layer = (depth: number) => ({ "--depth": depth }) as CSSProperties;
@@ -75,6 +78,7 @@ export function PageScene({ index, side }: Props) {
     <div
       className={styles.scene}
       data-side={side}
+      data-simple={simple}
       style={{ background: `linear-gradient(${scene.sky[0]}, ${scene.sky[1]} 78%)` }}
       aria-hidden="true"
     >
@@ -84,10 +88,11 @@ export function PageScene({ index, side }: Props) {
             STARS.map(([x, y]) => (
               <circle key={x} cx={x} cy={y} r={x % 4 ? 1.6 : 2.6} fill="#fff8dd" className={styles.star} style={timing(2 + (x % 5) * 0.5, x % 7)} />
             ))}
-          {scene.night && <path d="M0 0-90-34" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" className={styles.shooting} />}
+          {!simple && scene.night && <path d="M0 0-90-34" stroke="#fff8dd" strokeWidth="2.4" strokeLinecap="round" className={styles.shooting} />}
           <circle cx="486" cy="44" r="46" fill={scene.orb} className={styles.glow} />
           <circle cx="486" cy="44" r="29" fill={scene.orb} />
-          {!scene.stars &&
+          {!simple &&
+            !scene.stars &&
             CLOUDS.map(([y, size, seconds, ahead]) => (
               <g key={y} className={styles.cross} style={timing(seconds, ahead)}>
                 <path
@@ -98,7 +103,8 @@ export function PageScene({ index, side }: Props) {
                 />
               </g>
             ))}
-          {scene.birds &&
+          {!simple &&
+            scene.birds &&
             BIRDS.map(([y, size, seconds, ahead]) => (
               <g key={y} className={styles.cross} style={timing(seconds, ahead)}>
                 <g transform={`translate(0 ${y}) scale(${size})`}>
@@ -157,10 +163,11 @@ export function PageScene({ index, side }: Props) {
               />
             </g>
           ))}
-          {scene.bus && <Bus lit={scene.lit} />}
+          {!simple && scene.bus && <Bus lit={scene.lit} />}
           <path d={HILLS[3]} className={styles.paperShadow} />
           <path d={HILLS[3]} fill={front} />
-          {scene.falling &&
+          {!simple &&
+            scene.falling &&
             FALLING.map(([x, seconds, ahead]) => (
               <g key={x} transform={`translate(${x} 20)`}>
                 <g className={styles.fall} style={timing(seconds, ahead)}>
@@ -168,7 +175,8 @@ export function PageScene({ index, side }: Props) {
                 </g>
               </g>
             ))}
-          {scene.night &&
+          {!simple &&
+            scene.night &&
             FIREFLIES.map(([x, y, seconds, ahead]) => (
               <g key={x} transform={`translate(${x} ${y})`}>
                 <g className={styles.firefly} style={timing(seconds, ahead)}>

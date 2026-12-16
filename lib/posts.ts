@@ -8,6 +8,9 @@ export type Post = {
   created_at: string;
 };
 
+// 고치려는 글이 이미 지워졌을 때
+export class GoneError extends Error {}
+
 const COLUMNS = "id, name, message, created_at";
 const MAX_POSTS = 200;
 
@@ -49,6 +52,30 @@ export async function addPost(id: string, name: string, message: string): Promis
     .single();
   if (saved.error) throw saved.error;
   return saved.data;
+}
+
+// PATCH: 이름과 한마디를 고치고, 고친 글을 돌려받는다.
+export async function editPost(id: string, name: string, message: string): Promise<Post> {
+  const { data, error } = await getSupabase()
+    .from("posts")
+    .update({ name: name.trim(), message: message.trim() })
+    .eq("id", id)
+    .select(COLUMNS)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new GoneError("이미 지워진 글");
+  return data;
+}
+
+// DELETE: 글 하나를 지운다. 다른 친구가 먼저 지웠어도 성공으로 본다.
+export async function deletePost(id: string): Promise<void> {
+  const { error } = await getSupabase()
+    .from("posts")
+    .delete()
+    .eq("id", id)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error) throw error;
 }
 
 const koreanTime = new Intl.DateTimeFormat("ko-KR", {
