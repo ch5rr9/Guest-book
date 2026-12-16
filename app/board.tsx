@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { newestFirst } from "@/lib/post-order";
 import { addPost, deletePost, editPost, fetchPosts, type Post } from "@/lib/posts";
 import { Confetti } from "./confetti";
 import { NoteBook } from "./note-book";
@@ -24,11 +25,13 @@ export function Board() {
     fetchPosts()
       .then((loaded) => {
         if (ignore) return;
-        // 불러오는 사이에 남긴 글이 있으면 지우지 않고 위에 둔다.
-        setPosts((current) => [
-          ...current.filter((post) => !loaded.some(({ id }) => id === post.id)),
-          ...loaded,
-        ]);
+        // 불러오는 사이에 남긴 글이 있으면 지우지 않고 함께 둔다.
+        setPosts((current) =>
+          newestFirst([
+            ...current.filter((post) => !loaded.some(({ id }) => id === post.id)),
+            ...loaded,
+          ]),
+        );
         setLoadState("ready");
       })
       .catch((error) => {
@@ -49,7 +52,7 @@ export function Board() {
   async function handleAdd(id: string, name: string, message: string) {
     const saved = await addPost(id, name, message);
     setFreshId(saved.id);
-    setPosts((current) => [saved, ...current.filter(({ id }) => id !== saved.id)]);
+    setPosts((current) => newestFirst([saved, ...current.filter(({ id }) => id !== saved.id)]));
   }
 
   async function handleEdit(id: string, name: string, message: string) {

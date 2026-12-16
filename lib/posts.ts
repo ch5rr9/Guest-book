@@ -1,4 +1,4 @@
-import { getSupabase } from "./supabase";
+import { getSupabase } from "./supabase.ts";
 
 // posts 표의 글 하나 (SPEC.md의 데이터 표와 같은 칸)
 export type Post = {
