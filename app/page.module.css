@@ -98,22 +98,22 @@
   isolation: isolate;
   width: fit-content;
   margin: 0 auto 18px;
-  font-family: var(--font-title), serif;
+  font-family: var(--font-hand-2), cursive;
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 400;
   line-height: var(--text-title-line);
-  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .marker {
   position: absolute;
   z-index: -1;
-  inset: 46% -0.28em -0.04em;
-  width: calc(100% + 0.56em);
-  height: 58%;
+  inset: 34% -0.2em auto;
+  width: calc(100% + 0.4em);
+  height: 54%;
   fill: var(--color-highlight);
-  animation: draw 700ms 250ms ease-out backwards;
+  /* 글씨를 다 쓴 다음에 긋는다 */
+  animation: draw 700ms 3.1s ease-out backwards;
 }
 
 /* 형광펜을 왼쪽에서 오른쪽으로 긋는다 */
@@ -132,27 +132,101 @@
 }
 
 .letter {
-  transform-origin: 50% 90%;
-  animation: hop 6s calc(1s + var(--order) * 110ms) ease-in-out infinite;
+  /* 글자 하나를 쓰는 시간과, 이 글자를 쓰기 시작하는 때 */
+  --write: 300ms;
+  --start: calc(400ms + var(--order) * var(--write));
+  position: relative;
 }
 
-@keyframes hop {
+/* 손으로 쓴 것처럼 글자마다 높이와 기울기를 조금씩 다르게 한다 */
+.letter:nth-child(odd) {
+  transform: rotate(-3deg);
+}
+
+.letter:nth-child(even) {
+  transform: translateY(0.04em) rotate(2.5deg);
+}
+
+.ink {
+  display: inline-block;
+  animation: write var(--write) var(--start) linear backwards;
+}
+
+/* 왼쪽 위에서 오른쪽 아래로 글씨가 드러난다 */
+@keyframes write {
+  from {
+    clip-path: polygon(-20% -20%, -20% -20%, -60% 120%, -60% 120%);
+  }
+  to {
+    clip-path: polygon(-20% -20%, 160% -20%, 120% 120%, -60% 120%);
+  }
+}
+
+/* 연필 그림은 심이 왼쪽 아래에 있다. 그 끝을 글씨 쓰는 자리에 맞춘다 */
+.pencil {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.3em;
+  left: 0;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 0.75em;
+  line-height: 1;
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 100%;
+  animation: scribble var(--write) var(--start) linear;
+}
+
+/* 한 글자를 쓰는 동안 위아래로 슥슥 움직이며 오른쪽으로 간다 */
+@keyframes scribble {
+  0% {
+    opacity: 1;
+    transform: translate(0, -0.7em);
+  }
+  25% {
+    transform: translate(0.25em, 0.1em) rotate(-8deg);
+  }
+  50% {
+    transform: translate(0.6em, -0.65em) rotate(5deg);
+  }
+  75% {
+    transform: translate(0.75em, 0.15em) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(1.15em, -0.5em);
+  }
+}
+
+/* 마지막 글자의 연필은 다 쓴 뒤에도 남아서 가끔 까딱거린다 */
+.word:last-child .letter:last-child .pencil {
+  left: 100%;
+  opacity: 1;
+  animation:
+    appear 1ms var(--start) backwards,
+    rest 5s calc(var(--start) + var(--write)) ease-in-out infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rest {
   0%,
-  13%,
+  70%,
   100% {
     transform: none;
   }
-  2% {
-    transform: scale(1.08, 0.88);
+  76%,
+  88% {
+    transform: rotate(-12deg);
   }
-  5% {
-    transform: translateY(-0.24em) rotate(-4deg) scale(0.97, 1.05);
-  }
-  9% {
-    transform: scale(1.06, 0.92);
-  }
-  11% {
-    transform: translateY(-0.05em);
+  82%,
+  94% {
+    transform: rotate(7deg);
   }
 }
 

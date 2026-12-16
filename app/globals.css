@@ -33,8 +33,8 @@
   --hand-size-16: 29px;
   --hand-line: 1.38;
 
-  --text-title: min(40px, 10.2vw);
-  --text-title-line: 1.22;
+  --text-title: min(40px, 10.4vw);
+  --text-title-line: 1.25;
   --text-body: 15px;
   --text-body-line: 1.6;
   --text-small: 13px;
@@ -90,7 +90,7 @@
 
 @media (min-width: 640px) {
   :root {
-    --text-title: 68px;
+    --text-title: 74px;
     --text-body: 16px;
     --tilt-scale: 1;
     --stagger-scale: 1;

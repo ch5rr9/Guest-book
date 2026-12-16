@@ -30,8 +30,9 @@ function DaisyMark() {
 
 const TITLE = "우리 반 한마디 노트";
 
-// 글자가 차례로 통통 튀는 제목. 화면을 읽어 주는 기능은 한 글자씩이 아니라 제목 전체를 읽는다.
-function BouncyTitle() {
+// 연필이 한 글자씩 손으로 써 나가는 제목. 다 쓴 연필은 마지막 글자 옆에 남는다.
+// 화면을 읽어 주는 기능은 한 글자씩이 아니라 제목 전체를 읽는다.
+function HandwrittenTitle() {
   let order = 0;
   return TITLE.split(" ").map((word, index) => (
     <Fragment key={index}>
@@ -39,7 +40,8 @@ function BouncyTitle() {
       <span className={styles.word} aria-hidden="true">
         {[...word].map((letter, place) => (
           <span key={place} className={styles.letter} style={{ "--order": order++ } as CSSProperties}>
-            {letter}
+            <span className={styles.ink}>{letter}</span>
+            <span className={styles.pencil}>✏️</span>
           </span>
         ))}
       </span>
@@ -71,7 +73,7 @@ export default function Home() {
           >
             <path d="M9 13C150 5 420 9 590 3c7 10-3 17 5 27-8 8-1 15-7 22-170 3-400-3-574 7-9-9 1-15-8-23 7-8-2-15 3-23Z" />
           </svg>
-          <BouncyTitle />
+          <HandwrittenTitle />
         </h1>
         <p className={styles.subtitle}>
           오늘의 기분, 고마운 마음, 사소한 생각을 자유롭게 적어 보세요. <br />
