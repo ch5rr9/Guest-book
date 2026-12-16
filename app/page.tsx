@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from "react";
 import { Board } from "./board";
 import styles from "./page.module.css";
 
@@ -27,6 +28,25 @@ function DaisyMark() {
   );
 }
 
+const TITLE = "우리 반 한마디 노트";
+
+// 글자가 차례로 통통 튀는 제목. 화면을 읽어 주는 기능은 한 글자씩이 아니라 제목 전체를 읽는다.
+function BouncyTitle() {
+  let order = 0;
+  return TITLE.split(" ").map((word, index) => (
+    <Fragment key={index}>
+      {index > 0 && " "}
+      <span className={styles.word} aria-hidden="true">
+        {[...word].map((letter, place) => (
+          <span key={place} className={styles.letter} style={{ "--order": order++ } as CSSProperties}>
+            {letter}
+          </span>
+        ))}
+      </span>
+    </Fragment>
+  ));
+}
+
 export default function Home() {
   return (
     <main className={styles.page}>
@@ -41,7 +61,7 @@ export default function Home() {
       </header>
 
       <section className={styles.hero}>
-        <h1 className={styles.title}>
+        <h1 className={styles.title} aria-label={TITLE}>
           {/* 제목 뒤를 한 번에 그은 형광펜 자국 */}
           <svg
             className={styles.marker}
@@ -51,7 +71,7 @@ export default function Home() {
           >
             <path d="M9 13C150 5 420 9 590 3c7 10-3 17 5 27-8 8-1 15-7 22-170 3-400-3-574 7-9-9 1-15-8-23 7-8-2-15 3-23Z" />
           </svg>
-          우리 반 한마디 노트
+          <BouncyTitle />
         </h1>
         <p className={styles.subtitle}>
           오늘의 기분, 고마운 마음, 사소한 생각을 자유롭게 적어 보세요. <br />

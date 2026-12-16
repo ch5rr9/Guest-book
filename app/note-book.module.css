@@ -2,41 +2,15 @@
   position: relative;
 }
 
-/* 햇빛이 드는 책상 */
-.desk {
+/* 책과 화살표를 놓는 자리. 뒤로 모눈종이가 그대로 보인다. */
+.stage {
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2) var(--space-3);
   align-items: center;
-  padding: 28px var(--space-2) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius-pad);
-  background: var(--color-desk);
-  overflow: hidden;
-}
-
-.shade {
-  position: absolute;
-  z-index: -1;
-  inset: -8%;
-  width: 116%;
-  height: 116%;
-  fill: var(--color-desk-shade);
-  filter: blur(13px);
-  opacity: 0.55;
-  animation: sway 13s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes sway {
-  from {
-    transform: translate(-1.2%, 0.6%) rotate(-0.7deg);
-  }
-  to {
-    transform: translate(1.2%, -0.8%) rotate(0.9deg);
-  }
+  padding-top: var(--space-3);
 }
 
 .book {
@@ -59,14 +33,14 @@
   border: var(--line);
   border-radius: 5px 12px 12px 5px;
   background: var(--color-cover);
-  box-shadow: 12px 16px 22px rgba(74, 52, 20, 0.32);
+  box-shadow: 8px 14px 20px rgba(30, 30, 28, 0.2);
 }
 
 .half[data-side="left"] {
   padding-right: 0;
   border-right: 0;
   border-radius: 12px 0 0 12px;
-  box-shadow: 4px 16px 22px rgba(74, 52, 20, 0.28);
+  box-shadow: 0 14px 20px rgba(30, 30, 28, 0.2);
 }
 
 .half[data-side="right"] {
@@ -75,55 +49,46 @@
   border-radius: 0 12px 12px 0;
 }
 
-.page,
 .plain {
-  position: relative;
   height: 100%;
-  overflow: hidden;
   border-radius: 3px 7px 7px 3px;
-  background: var(--color-page);
+  /* 책 가운데 접힌 쪽의 그늘 */
+  background: linear-gradient(var(--spine, 90deg), rgba(24, 20, 40, 0.34), rgba(24, 20, 40, 0.07) 5%, transparent 13%)
+    var(--color-page);
 }
 
-.page[data-side="left"] {
-  border-radius: 7px 0 0 7px;
+.back .plain {
+  --spine: 270deg;
 }
 
-.page[data-side="right"] {
-  border-radius: 0 7px 7px 0;
+.half[data-hidden="true"] {
+  visibility: hidden;
 }
 
-/* 책 가운데 접힌 곳의 그늘 */
-.page::after {
-  content: "";
+/* 덮인 책. 펼쳤을 때의 가운데에 놓는다. */
+.closed {
   position: absolute;
+  inset: 0 25%;
+}
+
+.book[data-pages="1"] .closed {
   inset: 0;
-  background: linear-gradient(90deg, rgba(24, 20, 40, 0.34), rgba(24, 20, 40, 0.07) 5%, transparent 13%);
+}
+
+/* 여러 장이 함께 넘어갈 때 앞뒤 순서가 맞도록 한 공간에 둔다 */
+.leaves {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  transform-style: preserve-3d;
   pointer-events: none;
-}
-
-.page[data-side="left"]::after {
-  transform: scaleX(-1);
-}
-
-.notes {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  gap: var(--gap-cards);
-  height: 100%;
-  margin: 0;
-  padding: 50px 26px 0;
-  list-style: none;
 }
 
 /* 넘어가는 종이. 책 가운데를 축으로 돈다. */
 .leaf {
   position: absolute;
-  z-index: 30;
   inset: calc(var(--rim) + 1.5px) calc(var(--rim) + 1.5px) calc(var(--rim) + 1.5px) 50%;
   transform-style: preserve-3d;
-  pointer-events: none;
 }
 
 .book[data-pages="1"] .leaf {
@@ -152,11 +117,11 @@
 .strip {
   left: 100%;
   width: 100%;
-  animation: bend-next var(--turn) linear both;
+  animation: bend-next var(--turn) var(--wait) linear both;
 }
 
 .root {
-  animation: turn-next var(--turn) cubic-bezier(0.5, 0.05, 0.3, 1) both;
+  animation: turn-next var(--turn) var(--wait) cubic-bezier(0.5, 0.05, 0.3, 1) both;
 }
 
 .leaf[data-direction="back"] .root {
@@ -167,21 +132,22 @@
   animation-name: bend-back;
 }
 
+/* --lift만큼 띄워 쌓는다. 다 넘어가면 쌓인 순서가 저절로 뒤집힌다. */
 @keyframes turn-next {
   from {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) translateZ(var(--lift));
   }
   to {
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) translateZ(var(--lift));
   }
 }
 
 @keyframes turn-back {
   from {
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) translateZ(var(--lift));
   }
   to {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) translateZ(var(--lift));
   }
 }
 
@@ -249,7 +215,7 @@
   inset: 0;
   background: #1c1830;
   opacity: 0;
-  animation: shade var(--turn) ease-in-out both;
+  animation: shade var(--turn) var(--wait) ease-in-out both;
 }
 
 @keyframes shade {
@@ -267,10 +233,29 @@
   background: var(--color-cover);
 }
 
+.cover[data-face="back"] {
+  border-radius: 12px 4px 4px 12px;
+}
+
+.closed .cover {
+  box-shadow: 8px 14px 20px rgba(30, 30, 28, 0.2);
+}
+
+.closed .cover[data-face="back"] {
+  box-shadow: 0 14px 20px rgba(30, 30, 28, 0.2);
+}
+
 .coverInside {
   padding: var(--rim) 0 var(--rim) var(--rim);
   border-right: 0;
   border-radius: 12px 0 0 12px;
+}
+
+.coverInside[data-side="right"] {
+  padding: var(--rim) var(--rim) var(--rim) 0;
+  border-right: var(--line);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
 }
 
 .coverLine {
@@ -295,6 +280,10 @@
   margin: 0;
 }
 
+.coverLine .thanks {
+  font-size: 24px;
+}
+
 .coverMark {
   width: 120px;
   fill: none;
@@ -304,23 +293,78 @@
   stroke-linejoin: round;
 }
 
-/* 덮인 책은 오른쪽 반만 있다. 열리면서 가운데로 자리를 잡는다. */
-.book[data-opening="true"] .half[data-side="left"] {
-  visibility: hidden;
-}
-
-/* 두꺼운 표지는 멀리서 본 듯 그려 책상 밖으로 잘리지 않게 한다 */
-.book[data-opening="true"] {
+/* 두꺼운 표지는 멀리서 본 듯 그려 화면 밖으로 잘리지 않게 한다 */
+.book:is([data-kind="front"], [data-kind="back"], [data-kind="flip"]) {
   perspective: 4600px;
 }
 
-.book[data-opening="true"][data-pages="2"] {
-  animation: settle var(--turn) cubic-bezier(0.5, 0.05, 0.3, 1) both;
+/* 덮인 책은 반쪽이라, 여닫는 동안 책을 옆으로 옮겨 늘 가운데에 오게 한다 */
+.book[data-pages="2"]:is([data-kind="front"], [data-kind="back"]) {
+  --closed-at: -25%;
+  animation: open-up var(--total) cubic-bezier(0.5, 0.05, 0.3, 1) both;
 }
 
-@keyframes settle {
+.book[data-pages="2"][data-kind="back"] {
+  --closed-at: 25%;
+}
+
+.book[data-pages="2"]:is([data-kind="front"][data-direction="back"], [data-kind="back"][data-direction="next"]) {
+  animation-name: close-up;
+}
+
+@keyframes open-up {
   from {
-    transform: translateX(-25%);
+    transform: translateX(var(--closed-at));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes close-up {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--closed-at));
+  }
+}
+
+/* 덮인 책을 통째로 뒤집는다 */
+.flipper {
+  transform-style: preserve-3d;
+  animation: flip-next var(--total) cubic-bezier(0.5, 0.05, 0.3, 1) both;
+}
+
+.flipper[data-direction="back"] {
+  animation-name: flip-back;
+}
+
+.flipFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.flipFace[data-face="back"] {
+  transform: rotateY(180deg);
+}
+
+@keyframes flip-next {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+@keyframes flip-back {
+  from {
+    transform: rotateY(-360deg);
+  }
+  to {
+    transform: rotateY(-180deg);
   }
 }
 
@@ -357,10 +401,10 @@
 
 /* 넓은 화면에서는 화살표를 책 양옆에 둔다 */
 @media (min-width: 560px) {
-  .desk {
+  .stage {
     grid-template-columns: var(--arrow-size) minmax(0, 1fr) var(--arrow-size);
     gap: var(--space-2);
-    padding: 40px var(--space-2) 46px;
+    padding: var(--space-4) 0;
   }
 
   .book {

@@ -22,6 +22,9 @@ function noteStyle(post: Post, order: number) {
     "--sticker": look.sticker,
     "--tilt": `var(--tilt-${look.tilt})`,
     "--stagger": `var(--stagger-${look.tilt})`,
+    // 쪽지마다 다른 빠르기와 때로 흔들리게 한다.
+    "--sway-time": `${4.2 + (order % 4) * 0.7}s`,
+    "--sway-delay": `${-(order % 7) * 1.3}s`,
     "--sticker-tilt": look.tilt % 2 === 0 ? "-2.5deg" : "2.5deg",
   } as CSSProperties;
 }

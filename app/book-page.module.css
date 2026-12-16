@@ -1,0 +1,40 @@
+.page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background: var(--color-page);
+}
+
+.page[data-side="left"] {
+  border-radius: 7px 0 0 7px;
+}
+
+.page[data-side="right"] {
+  border-radius: 0 7px 7px 0;
+}
+
+/* 책 가운데 접힌 곳의 그늘 */
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(24, 20, 40, 0.34), rgba(24, 20, 40, 0.07) 5%, transparent 13%);
+  pointer-events: none;
+}
+
+.page[data-side="left"]::after {
+  transform: scaleX(-1);
+}
+
+.notes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: var(--gap-cards);
+  height: 100%;
+  margin: 0;
+  padding: 50px 26px 0;
+  list-style: none;
+}

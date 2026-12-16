@@ -2,6 +2,8 @@
   max-width: calc(var(--width-page) + 2 * var(--space-3));
   margin: 0 auto;
   padding: 20px var(--space-2) var(--space-5);
+  /* 넘어가는 책장이 커 보일 때 가로 스크롤이 생기지 않게 한다 */
+  overflow-x: clip;
 }
 
 .topbar {
@@ -23,11 +25,29 @@
   width: 34px;
   height: 34px;
   flex: none;
+  animation: nod 5s ease-in-out infinite;
   transition: transform var(--motion-fast);
 }
 
 .brand:hover .daisyIcon {
   transform: rotate(18deg);
+}
+
+@keyframes nod {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  70% {
+    rotate: -14deg;
+  }
+  82% {
+    rotate: 12deg;
+  }
+  92% {
+    rotate: -5deg;
+  }
 }
 
 .brandName {
@@ -93,6 +113,47 @@
   width: calc(100% + 0.56em);
   height: 58%;
   fill: var(--color-highlight);
+  animation: draw 700ms 250ms ease-out backwards;
+}
+
+/* 형광펜을 왼쪽에서 오른쪽으로 긋는다 */
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.word,
+.letter {
+  display: inline-block;
+}
+
+.letter {
+  transform-origin: 50% 90%;
+  animation: hop 6s calc(1s + var(--order) * 110ms) ease-in-out infinite;
+}
+
+@keyframes hop {
+  0%,
+  13%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: scale(1.08, 0.88);
+  }
+  5% {
+    transform: translateY(-0.24em) rotate(-4deg) scale(0.97, 1.05);
+  }
+  9% {
+    transform: scale(1.06, 0.92);
+  }
+  11% {
+    transform: translateY(-0.05em);
+  }
 }
 
 .subtitle {

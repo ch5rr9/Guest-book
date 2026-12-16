@@ -4,6 +4,8 @@
   flex: 1;
   min-width: 0;
   max-width: 260px;
+  transform-origin: 50% 0;
+  animation: note-sway var(--sway-time) var(--sway-delay) ease-in-out infinite alternate;
   transform: translateY(calc(var(--stagger) * var(--stagger-scale)))
     rotate(calc(var(--tilt) * var(--tilt-scale)));
   transition:
@@ -16,9 +18,21 @@
   transform: translateY(-10px) rotate(0deg) scale(1.015);
 }
 
+/* 테이프에 매달린 듯 살랑거린다. 기울기(transform)와 겹치지 않게 rotate로 움직인다. */
+@keyframes note-sway {
+  from {
+    rotate: -0.7deg;
+  }
+  to {
+    rotate: 0.7deg;
+  }
+}
+
 /* 방금 남긴 쪽지는 손으로 톡 붙이듯 나타난다 */
 .item[data-fresh="true"] {
-  animation: stick var(--motion-stick);
+  animation:
+    stick var(--motion-stick),
+    note-sway var(--sway-time) var(--sway-delay) ease-in-out infinite alternate;
 }
 
 @keyframes stick {

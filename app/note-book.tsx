@@ -11,8 +11,7 @@ import {
   type TouchEvent,
 } from "react";
 import type { Post } from "@/lib/posts";
-import { NoteCard } from "./note-card";
-import { PageScene } from "./page-scene";
+import { BookPage, type Side } from "./book-page";
 import { SmileyRingBadge } from "./smiley-badge";
 import styles from "./note-book.module.css";
 
@@ -20,7 +19,20 @@ import styles from "./note-book.module.css";
 const STRIPS = 6;
 // 책장 하나가 넘어가는 시간(밀리초). CSS에도 같은 값을 넘겨준다.
 const TURN_MS = 650;
+// 표지를 여닫을 때는 속지 몇 장이 STAGGER_MS 간격으로 뒤따라 넘어간다.
+const COVER_TURN_MS = 750;
+const STAGGER_MS = 130;
+const EXTRA_SHEETS = 3;
+// 덮인 책을 통째로 뒤집는 시간
+const FLIP_MS = 900;
+// 덮인 앞표지와 뒷면을 보여 주는 시간. 이만큼 기다렸다가 저절로 넘긴다.
+const COVER_MS = 3000;
 const SWIPE_PX = 45;
+
+// 책에서 보고 있는 자리. 0부터는 펼친 쪽이고, 그 앞뒤에 덮인 앞표지와 뒷면이 있다.
+const FRONT = -1;
+const BACK = Infinity;
+const isClosed = (spot: number) => spot === FRONT || spot === BACK;
 
 // 화면 너비에 따라 책을 몇 쪽 펼치고(pages), 한 쪽에 쪽지를 몇 장 붙일지(cards) 정한다.
 const LAYOUTS = [
@@ -54,13 +66,30 @@ function waitTime(posts: Post[]) {
 }
 
 type Direction = "next" | "back";
-type Turn = { id: number; to: number; direction: Direction; opening: boolean };
-type Side = "left" | "right" | "whole";
+type Turn = { id: number; to: number; direction: Direction };
 
-type LeafProps = { direction: Direction; strips: number; front: ReactNode; back: ReactNode };
+// 두 자리 사이를 어떻게 넘길지 정한다. flip은 덮인 책을 통째로 뒤집는 것이다.
+function turnPlan(from: number, to: number) {
+  if (isClosed(from) && isClosed(to)) return { kind: "flip", time: FLIP_MS } as const;
+  const time = COVER_TURN_MS + STAGGER_MS * EXTRA_SHEETS;
+  if (from === FRONT || to === FRONT) return { kind: "front", time } as const;
+  if (from === BACK || to === BACK) return { kind: "back", time } as const;
+  return { kind: "page", time: TURN_MS } as const;
+}
 
-// 넘어가는 종이 한 장. 앞뒤 그림을 조각 수만큼 잘라 이어 붙인다.
-function Leaf({ direction, strips, front, back }: LeafProps) {
+// 바로 옆자리. 뒷면 다음은 앞표지, 앞표지 앞은 뒷면이다.
+function neighbor(spot: number, direction: Direction, last: number) {
+  if (direction === "next") return spot === BACK ? FRONT : spot === last ? BACK : spot + 1;
+  return spot === FRONT ? BACK : spot === BACK ? last : spot - 1;
+}
+
+// 넘어가는 종이 한 장의 앞뒤 그림. stiff는 휘지 않는 두꺼운 표지다.
+type Sheet = { front: ReactNode; back: ReactNode; stiff?: boolean };
+type LeafProps = Sheet & { direction: Direction; style: CSSProperties };
+
+// 앞뒤 그림을 조각 수만큼 잘라 이어 붙인다.
+function Leaf({ direction, front, back, stiff = false, style }: LeafProps) {
+  const strips = stiff ? 1 : STRIPS;
   let strip: ReactNode = null;
   for (let index = strips - 1; index >= 0; index--) {
     strip = (
@@ -79,10 +108,8 @@ function Leaf({ direction, strips, front, back }: LeafProps) {
     <div
       className={styles.leaf}
       data-direction={direction}
-      data-stiff={strips === 1}
-      style={{ "--strips": strips } as CSSProperties}
-      aria-hidden="true"
-      inert
+      data-stiff={stiff}
+      style={{ ...style, "--strips": strips } as CSSProperties}
     >
       {strip}
     </div>
@@ -107,22 +134,17 @@ function Cover() {
   );
 }
 
-// 나뭇잎 사이로 드는 햇빛. 흐릿한 잎 그림자를 책상 위에 깐다.
-const LEAVES = Array.from({ length: 34 }, (_, index) => ({
-  x: (index * 197) % 1240 - 20,
-  y: (index * 131) % 640 - 20,
-  rx: 34 + ((index * 23) % 46),
-  ry: 14 + ((index * 17) % 22),
-  turn: (index * 47) % 180,
-}));
-
-function LeafShade() {
+function BackCover() {
   return (
-    <svg className={styles.shade} viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {LEAVES.map(({ x, y, rx, ry, turn }, index) => (
-        <ellipse key={index} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${turn} ${x} ${y})`} />
-      ))}
-    </svg>
+    <div className={styles.cover} data-face="back">
+      <div className={styles.coverLine}>
+        <p className={styles.thanks}>
+          끝까지 읽어 줘서
+          <br />
+          고마워요
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -136,11 +158,9 @@ export function NoteBook({ posts, freshId }: Props) {
 
   const book = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const [spread, setSpread] = useState(0);
-  // 처음에는 표지가 열리면서 시작한다.
-  const [turn, setTurn] = useState<Turn | null>(() =>
-    prefersStill() ? null : { id: 0, to: 0, direction: "next", opening: true },
-  );
+  // 처음에는 덮인 앞표지에서 시작한다. "움직임 줄이기"를 켰으면 바로 펼쳐 둔다.
+  const [spot, setSpot] = useState(() => (prefersStill() ? 0 : FRONT));
+  const [turn, setTurn] = useState<Turn | null>(null);
   const [moved, setMoved] = useState(false);
 
   // 새 글을 남기면 맨 앞쪽으로 돌아가 바로 보이게 한다.
@@ -148,7 +168,7 @@ export function NoteBook({ posts, freshId }: Props) {
   const [shownNewest, setShownNewest] = useState(newestId);
   if (shownNewest !== newestId) {
     setShownNewest(newestId);
-    setSpread(0);
+    setSpot(0);
     setTurn(null);
     setMoved(false);
   }
@@ -160,45 +180,47 @@ export function NoteBook({ posts, freshId }: Props) {
   const paused = holding.mouse || holding.touch || holding.keyboard;
 
   // 화면 너비가 바뀌어 쪽수가 줄어도 있는 쪽만 가리키게 한다.
-  const from = Math.min(spread, last);
-  const to = turn ? Math.min(turn.to, last) : from;
-  const turnable = last > 0;
+  const inBook = (at: number) => (at === BACK ? BACK : Math.min(at, last));
+  const from = inBook(spot);
+  const to = turn ? inBook(turn.to) : from;
+  const plan = turn && turnPlan(from, to);
+  const turnTime = plan?.time ?? 0;
 
   function go(direction: Direction) {
-    if (!turnable) return;
     // 넘어가는 중에 또 누르면 그 쪽은 바로 다 넘긴 것으로 본다.
-    const next = direction === "next" ? (to >= last ? 0 : to + 1) : to <= 0 ? last : to - 1;
+    const next = neighbor(to, direction, last);
     setMoved(true);
     if (prefersStill()) {
-      setSpread(next);
+      setSpot(next);
       setTurn(null);
       return;
     }
-    setSpread(to);
-    setTurn({ id: (turn?.id ?? 0) + 1, to: next, direction, opening: false });
+    setSpot(to);
+    setTurn({ id: (turn?.id ?? 0) + 1, to: next, direction });
   }
 
   useEffect(() => {
     if (!turn) return;
     const timer = setTimeout(() => {
-      setSpread(turn.to);
+      setSpot(turn.to);
       setTurn(null);
-    }, TURN_MS);
+    }, turnTime);
     return () => clearTimeout(timer);
-  }, [turn]);
+  }, [turn, turnTime]);
 
-  // 한 장씩 저절로 넘기고, 끝까지 가면 처음으로 돌아간다.
+  // 한 장씩 저절로 넘긴다. 처음 표지를 열 때만은 책에 마우스가 올라와 있어도 기다리지 않는다.
+  const held = paused && !(from === FRONT && !moved);
   useEffect(() => {
-    if (!turnable || paused || turn || prefersStill()) return;
-    const open = posts.slice(from * perSpread, (from + 1) * perSpread);
+    if (held || turn || prefersStill()) return;
+    const wait = isClosed(from) ? COVER_MS : waitTime(posts.slice(from * perSpread, (from + 1) * perSpread));
     const timer = setInterval(() => {
       if (document.hidden) return;
       setMoved(true);
-      setSpread(from);
-      setTurn({ id: 0, to: from >= last ? 0 : from + 1, direction: "next", opening: false });
-    }, waitTime(open));
+      setSpot(from);
+      setTurn({ id: 0, to: neighbor(from, "next", last), direction: "next" });
+    }, wait);
     return () => clearInterval(timer);
-  }, [posts, from, last, perSpread, turnable, paused, turn]);
+  }, [posts, from, last, perSpread, held, turn]);
 
   function look(event: PointerEvent) {
     if (event.pointerType !== "mouse" || !book.current) return;
@@ -223,92 +245,137 @@ export function NoteBook({ posts, freshId }: Props) {
     if (Math.abs(x) > SWIPE_PX && Math.abs(x) > Math.abs(y) * 1.5) go(x < 0 ? "next" : "back");
   }
 
-  // 펼친 자리(index)의 한쪽 면. 풍경 위에 쪽지를 붙인다.
-  function page(index: number, side: Side) {
-    const first = index * perSpread + (side === "right" ? cards : 0);
-    const notes = posts.slice(first, first + cards);
+  // 펼친 자리(index)의 한쪽 면. still은 넘어가는 종이에 그릴 때만 준다.
+  function page(index: number, side: Side, still?: number) {
     return (
-      <div className={styles.page} data-side={side}>
-        <PageScene index={index} side={side} />
-        <ul className={styles.notes}>
-          {notes.map((post, offset) => (
-            <NoteCard
-              key={post.id}
-              post={post}
-              order={posts.length - 1 - first - offset}
-              fresh={post.id === freshId && !moved}
-            />
-          ))}
-        </ul>
-      </div>
+      <BookPage
+        posts={posts}
+        index={index}
+        first={index * perSpread + (side === "right" ? cards : 0)}
+        cards={cards}
+        side={side}
+        still={still}
+        freshId={moved ? null : freshId}
+      />
     );
   }
 
   const plain = <div className={styles.plain} />;
   const two = pages === 2;
   const goingBack = turn?.direction === "back";
-  // 넘어가는 종이 밑에 깔린 쪽: 앞으로 넘기면 오른쪽이, 뒤로 넘기면 왼쪽이 먼저 새 쪽이다.
-  const leftIndex = goingBack ? to : from;
-  const rightIndex = goingBack ? from : to;
-  let front: ReactNode = null;
-  let back: ReactNode = null;
-  if (turn?.opening) {
-    front = <Cover />;
-    back = two ? <div className={styles.coverInside}>{page(to, "left")}</div> : plain;
-  } else if (turn) {
-    const side = two ? "right" : "whole";
-    front = page(goingBack ? to : from, side);
-    back = two ? page(goingBack ? from : to, "left") : plain;
+  // 넘어가는 종이의 앞면은 책에서 앞선 자리(lower)의 오른쪽, 뒷면은 뒤선 자리(upper)의 왼쪽이다.
+  const lower = Math.min(from, to);
+  const upper = Math.max(from, to);
+  const rightSide = two ? "right" : "whole";
+  // 들리는 면은 지금 모습으로, 내려앉는 면은 다 넘어간 때의 모습으로 멈춰 둔다.
+  const frontFace = () => page(lower, rightSide, goingBack ? turnTime : 0);
+  const backFace = () => (two ? page(upper, "left", goingBack ? 0 : turnTime) : plain);
+  const inside = (side: "left" | "right") => (
+    <div className={styles.coverInside} data-side={side}>
+      {plain}
+    </div>
+  );
+
+  // 위에 놓인 종이부터 차례로 적는다.
+  const blank: Sheet = { front: plain, back: plain };
+  let sheets: Sheet[] = [];
+  if (plan?.kind === "page") {
+    sheets = [{ front: frontFace(), back: backFace() }];
+  } else if (plan?.kind === "front") {
+    sheets = [
+      { front: <Cover />, back: inside("left"), stiff: true },
+      ...Array<Sheet>(EXTRA_SHEETS - 1).fill(blank),
+      { front: plain, back: backFace() },
+    ];
+  } else if (plan?.kind === "back") {
+    sheets = [
+      { front: frontFace(), back: plain },
+      ...Array<Sheet>(EXTRA_SHEETS - 1).fill(blank),
+      // 한 쪽만 보일 때는 뒷면이 맨 밑에 깔려 있어 넘기지 않는다.
+      ...(two ? [{ front: inside("right"), back: <BackCover />, stiff: true }] : []),
+    ];
   }
 
-  const arrow = (direction: Direction, label: string, sign: string) =>
-    turnable && (
-      <button
-        type="button"
-        className={styles.arrow}
-        data-direction={direction}
-        onClick={() => go(direction)}
-        aria-label={label}
-      >
-        {sign}
-      </button>
-    );
+  const resting = !turn && isClosed(from);
+  const backUnder = !two && plan?.kind === "back";
+
+  const arrow = (direction: Direction, label: string, sign: string) => (
+    <button
+      type="button"
+      className={styles.arrow}
+      data-direction={direction}
+      onClick={() => go(direction)}
+      aria-label={label}
+    >
+      {sign}
+    </button>
+  );
 
   return (
     <section className={styles.section} aria-label="한마디 목록">
       <SmileyRingBadge />
       <div
-        className={styles.desk}
+        className={styles.stage}
         onPointerEnter={(event) => event.pointerType === "mouse" && hold("mouse", true)}
         onPointerLeave={() => hold("mouse", false)}
         onPointerMove={look}
         onFocus={(event) => hold("keyboard", event.target.matches(":focus-visible"))}
         onBlur={() => hold("keyboard", false)}
       >
-        <LeafShade />
         {arrow("back", "앞 쪽 보기", "←")}
         <div
           ref={book}
           className={styles.book}
           data-pages={pages}
-          data-opening={turn?.opening ?? false}
-          style={{ "--turn": `${TURN_MS}ms` } as CSSProperties}
+          data-kind={plan?.kind}
+          data-direction={turn?.direction}
+          style={
+            {
+              "--turn": `${plan?.kind === "page" ? TURN_MS : COVER_TURN_MS}ms`,
+              "--total": `${turnTime}ms`,
+            } as CSSProperties
+          }
           onTouchStart={startTouch}
           onTouchEnd={endTouch}
           onTouchCancel={() => hold("touch", false)}
         >
-          {two && <div className={styles.half} data-side="left">{page(leftIndex, "left")}</div>}
-          <div className={styles.half} data-side={two ? "right" : "whole"}>
-            {page(two ? rightIndex : goingBack ? from : to, two ? "right" : "whole")}
+          {two && (
+            <div className={styles.half} data-side="left" data-hidden={isClosed(lower)}>
+              {!isClosed(lower) && page(lower, "left")}
+            </div>
+          )}
+          <div className={styles.half} data-side={rightSide} data-hidden={isClosed(upper)}>
+            {!isClosed(upper) && page(upper, rightSide)}
           </div>
-          {turn && (
-            <Leaf
-              key={`${turn.id}-${turn.to}`}
-              direction={turn.direction}
-              strips={turn.opening ? 1 : STRIPS}
-              front={front}
-              back={back}
-            />
+          {(resting || backUnder) && (
+            <div className={styles.closed}>{resting && from === FRONT ? <Cover /> : <BackCover />}</div>
+          )}
+          {plan?.kind === "flip" && (
+            <div key={turn?.id} className={`${styles.closed} ${styles.flipper}`} data-direction={turn?.direction} aria-hidden="true">
+              <div className={styles.flipFace}>
+                <Cover />
+              </div>
+              <div className={styles.flipFace} data-face="back">
+                <BackCover />
+              </div>
+            </div>
+          )}
+          {sheets.length > 0 && (
+            <div key={`${turn?.id}-${turn?.to}`} className={styles.leaves} aria-hidden="true" inert>
+              {sheets.map((sheet, index) => (
+                <Leaf
+                  key={index}
+                  {...sheet}
+                  direction={turn?.direction ?? "next"}
+                  style={
+                    {
+                      "--wait": `${(goingBack ? sheets.length - 1 - index : index) * STAGGER_MS}ms`,
+                      "--lift": `${sheets.length - 1 - index}px`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
           )}
         </div>
         {arrow("next", "다음 쪽 보기", "→")}

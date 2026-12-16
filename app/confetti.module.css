@@ -1,0 +1,59 @@
+.confetti {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* 조각이 다 떨어지면 끝났다고 알리는 시계 노릇만 한다 */
+  animation: clock 3s linear;
+}
+
+@keyframes clock {
+  to {
+    visibility: visible;
+  }
+}
+
+/* 바깥은 옆으로, 안쪽 조각은 위아래로 움직여 둥글게 날아간다 */
+.piece {
+  position: absolute;
+  bottom: 0;
+  left: var(--from);
+  animation: spread 2.6s var(--delay) cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+.piece i {
+  display: block;
+  width: 10px;
+  height: 15px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--round);
+  background: var(--color);
+  animation: burst 2.6s var(--delay) both;
+}
+
+@keyframes spread {
+  to {
+    transform: translateX(var(--x));
+  }
+}
+
+@keyframes burst {
+  from {
+    transform: translateY(20px);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1);
+  }
+  38% {
+    transform: translateY(var(--up)) rotate(calc(var(--turn) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  to {
+    transform: translateY(30px) rotate(var(--turn)) rotateX(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
